@@ -1,5 +1,6 @@
 cff-version: 1.2.0
 type: software
+version: "0.2.0"
 message: "Please cite this repository when using its Lean formalization or Python implementation."
 title: "A deterministic algorithm for Edmonds’ problem with coefficients of rank at most two"
 authors:

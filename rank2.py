@@ -1,8 +1,8 @@
 """Deterministic commutative symbolic rank for coefficient matrices of rank <= 2.
 
 All variables are independent and commuting. A constant matrix is unrestricted.
-This is an exact, readable reference implementation. See the accompanying paper
-for the proof, including the three-mediator bound. No randomized rank tests.
+This is an exact reference implementation, separate from the Lean formalization.
+See the paper for the three-mediator bound. No randomized rank tests.
 Python 3.10+, pure stdlib over Q. Optional python-flint for speed / finite fields.
 """
 from __future__ import annotations
@@ -285,13 +285,17 @@ class Solver:
         raise AssertionError("line interpolation bound violated")
 
     def _small(self, T):
+        """Test supports of size at most five, expanding only a successful trial."""
         grid = (T.F.point(1), T.F.point(2))
         for k in range(1, min(5, T.m) + 1):
             for S in combinations(range(T.m), k):
+                # Zero coordinates outside S contribute identity columns to
+                # the bordered determinant. The remaining order is at most 11.
+                core = T.restrict(S)
                 for values in product(grid, repeat=k):
-                    y = T.embed(S, values)
                     self.count("bordered_minors")
-                    if T.numerator_nonzero(y):
+                    if core.numerator_nonzero(values):
+                        y = T.embed(S, values)
                         return self._along(T, y, lambda h, _: h != 0)
         return None
 

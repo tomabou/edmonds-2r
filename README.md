@@ -1,6 +1,6 @@
 # A deterministic algorithm for Edmonds’ problem with coefficients of rank at most two
 
-**Kazuki Matoya** · `tomabou/edmonds-2r` · [Paper (PDF)](paper/main.pdf) · [LaTeX source](paper/main.tex) · [Cite the software](CITATION.cff) · [日本語](README.ja.md)
+**Kazuki Matoya** · `tomabou/edmonds-2r` · [Paper (PDF)](paper/main.pdf) · [Lean theorem](lean/Edmonds.lean) · [LaTeX source](paper/main.tex) · [Cite the software](CITATION.cff) · [日本語](README.ja.md)
 
 The algorithm computes the rank of an affine matrix over the rational function field of independent commuting variables. The input has the form
 
@@ -12,7 +12,38 @@ $$
 
 The constant matrix $A_0$ is arbitrary. The coefficient matrices may be rectangular or nonsymmetric, and their row and column spaces may overlap freely. For a square matrix, testing whether the computed rank is full decides whether its determinant is a nonzero polynomial.
 
-The [reference implementation](rank2.py) returns the rank, a minor of that order and a point where the minor is nonzero. The point certifies a lower bound. The proof that the search can stop certifies the upper bound.
+## What Lean proves
+
+The main result is [`SymbolicRank.edmonds_rank_two`](lean/Edmonds.lean). It identifies [three fixed, executable commands](lean/RPrograms.lean) before quantifying over the dimensions, field and input. The only matrix promise is the rank bound on $A_1,\ldots,A_m$. The theorem includes empty matrices and $m=0$.
+
+For each admissible input, the same execution terminates with legal scalar reads and divisions, returns the commutative rank $r$, and meets a polynomial instruction bound. The other outputs give $r$ row indices, $r$ column indices and one label for each variable. At the point specified by these labels the matrix has rank $r$ and the indicated minor is nonzero. The minor certifies the lower bound. The proof that the search can stop gives the upper bound.
+
+Put $N=m+n+p+1$ and $W=N^4+np(1+\min(n,p))(m+1)^{11}$.
+
+| Command | Input beyond the dimensions and matrices | Values of a witness coordinate | Instruction bound |
+| --- | --- | --- | --- |
+| `overQ` | None over $\mathbb Q$ | $0,1,2$ | $O(W)$ |
+| `withGrid` | $32(m+2)^3$ distinct elements of the field | First three grid elements | $O(W)$ |
+| `anyField` | None over any field with arithmetic and zero tests | $1,u,u^2$ in $\mathbb F(u)$ | $O(WN^{141})$ |
+
+These bounds imply $O(N^{14})$ and $O(N^{155})$, respectively. The first two also give $O((n+1)^{25})$ if $p=n$ and $m\le n^2$. The general algorithm computes the symbolic rank over the original field. It simulates the extension using base-field operations. Its dense coefficient tables make the universal bound impractical even on tiny examples.
+
+Over $\mathbb Q$, let $\ell$ be the maximum binary size of an input fraction. With $D=(\ell+1)10^{64}N^{47}$, each reduced scalar has at most $2D+3$ bits. The proof covers unreduced integer products, numerators, denominators and Euclidean reduction on the executed path.
+
+See the [guide to the formalization](lean/README.md) for the exact inequalities, cost semantics, proof dependencies and a Lean example. The theorem concerns high-level pseudocode with unit-cost arithmetic, comparisons and single-cell accesses. The paper also gives a bit-time argument. Native execution times, machine layouts and the [independent Python implementation](rank2.py) are outside the formal statement.
+
+## Recheck the proof
+
+Install [elan](https://github.com/leanprover/elan), Git and Bash. The [toolchain](lean/lean-toolchain) and [manifest](lean/lake-manifest.json) pin Lean 4.28.0 and mathlib v4.28.0. The first run needs network access. From the repository root run
+
+```sh
+cd lean
+MATHLIB_CACHE_GET_URL=https://cache.mathlib.org/mathlib4 lake exe cache get \
+  $(grep -h '^import Mathlib\.' *.lean | cut -d' ' -f2 | sort -u)
+bash recheck.sh
+```
+
+[`recheck.sh`](lean/recheck.sh) builds with warnings as errors, replays all 176 project modules with `leanchecker`, reports the main theorem's axioms and runs ten execution checks. For proof checking alone, `lake build Edmonds` builds the theorem and its dependencies. The script defaults to two Lean workers. Use `LEAN_NUM_THREADS=1 bash recheck.sh` to reduce peak memory. The [verification log](lean/verification.log) records a clean project build using the pinned dependencies. The main theorem uses only `propext`, `Classical.choice` and `Quot.sound`.
 
 ## How this answers the read-twice question
 
@@ -20,7 +51,7 @@ The [reference implementation](rank2.py) returns the rank, a minor of that order
 
 In such a *read-twice* matrix, every variable coefficient has at most two nonzero entries, hence rank at most two. The algorithm tests whether the commutative rank is smaller than the order of the matrix. It also handles dense coefficients of rank two. The paper shows how to convert these to the read-twice form by adding at most $4m$ rows and columns while preserving the determinant in the square case. The general case of variable coefficients of rank three or higher lies outside this theorem.
 
-## Try the algorithm
+## Run the Python implementation
 
 Run these commands from the repository root with Python 3.10 or newer. The rational examples only need the standard library.
 
@@ -36,7 +67,7 @@ python verify.py --stdlib
 
 ### Why the graph matters
 
-The seven-variable example explains why testing only small sets of variables at the origin can miss a rank increase. At a numerical pivot, the algorithm searches for a nonzero entry of the Schur complement. Once all input and output blocks for that entry are active, it tests restrictions to at most five variables. If all these restrictions vanish but the full entry is nonzero, some change of at most three coordinates reveals a new directed edge in a graph of interactions between blocks. The move preserves existing edges. After at most $m(m-1)$ such moves, the search either finds a witness or certifies that the entry vanishes identically. The paper gives a loose upper bound of $O((n+p+m+1)^{14})$ field operations given $32(m+2)^3$ distinct field elements for interpolation.
+The seven-variable example explains why testing only small sets of variables at the origin can miss a rank increase. At a numerical pivot, the algorithm searches for a nonzero entry of the Schur complement. Once all input and output blocks for that entry are active, it tests restrictions to at most five variables. If all these restrictions vanish but the full entry is nonzero, some change of at most three coordinates reveals a new directed edge in a graph of interactions between blocks. The move preserves existing edges. After at most $m(m-1)$ such moves, the search either finds a witness or certifies that the entry vanishes identically.
 
 ### Check the seven-variable example independently
 
@@ -84,29 +115,6 @@ diff -u verification.json my-results.json
 [extension.json](extension.json) adds `"prime": 2` to the diagonal example. Its determinant $x(x+1)$ vanishes at both elements of $\mathbb F_2$ but is a nonzero polynomial. The symbolic rank is 2. The program may use an extension even when a base-field witness exists. In positive characteristic, `modulus_coefficients` and each element of `assignment` list coefficients in ascending powers of the extension generator.
 
 The [recorded test report](verification.json) covers the same 400 small inputs in each of characteristics 0, 2, 3, 5 and 101, plus structured tests from [examples.py](examples.py). Only the input generator uses pseudorandomness. Run the tests with Python assertions enabled.
-
-## Check the proofs
-
-Install [elan](https://github.com/leanprover/elan) and Git. The project pins Lean 4.28.0 and mathlib v4.28.0. The first run needs network access for dependencies. From the repository root, fetch the cache for the imported modules and run the checks.
-
-```sh
-cd lean
-MATHLIB_CACHE_GET_URL=https://cache.mathlib.org/mathlib4 lake exe cache get \
-  $(grep -h '^import Mathlib\.' *.lean | cut -d' ' -f2 | sort -u)
-bash recheck.sh
-```
-
-[recheck.sh](lean/recheck.sh) builds the project with warnings treated as errors and runs Lean’s `leanchecker` on all 27 project modules. The [original verification log](lean/verification.log) used local copies of the pinned dependencies. The reported main theorems depend only on `propext`, `Classical.choice` and `Quot.sound`.
-
-| Entry point | What it proves |
-| --- | --- |
-| [RankTwo.lean](lean/RankTwo.lean) | `SymbolicRank.rank_two_search` gives existence and correctness of finite searches over infinite fields. `determinant_search` handles square matrices. |
-| [Extension.lean](lean/Extension.lean) | `all_fields` works over an auxiliary rational function field and compares the result with the original commutative rank. |
-| [Compress.lean](lean/Compress.lean) | `maximum_on_three` shows that any three distinct field elements suffice for a maximizing assignment. |
-| [Active.lean](lean/Active.lean) and [Interaction.lean](lean/Interaction.lean) | The five-variable test, three-variable moves and the progress bound. |
-| [Solve.lean](lean/Solve.lean) and [Raise.lean](lean/Raise.lean) | Activation of missing blocks, termination and rank augmentation. |
-
-Lean describes the permitted searches as mathematical relations and proves their correctness and bounds on strict progress. It uses a uniform grid. The paper and reference implementation use smaller grids tailored to individual tests. The arithmetic and bit complexity analysis, the additional applications in the paper and the Python code are outside the formal proof.
 
 ## Check file integrity
 

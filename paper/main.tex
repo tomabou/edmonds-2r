@@ -71,21 +71,21 @@ with coefficients of rank at most two\par}
 \vspace{4pt}
 \begin{abstract}
 We give a deterministic polynomial-time algorithm for the commutative
-rank of an affine matrix over an arbitrary field when each variable
-has a coefficient matrix of rank at most two. The constant matrix is
-unrestricted. In particular, we obtain a deterministic identity test
-for determinants in which each variable occurs at most twice, a
-problem listed as open by Aravind and Joglekar in 2015. The algorithm
-returns a nonzero minor of maximum order and a point witnessing it,
-over an extension field if necessary. In some instances every point of
-higher rank differs from the starting point in all coordinates. To
-make progress with small changes, we track pairs of terms that cancel
-in a Schur complement entry. Suppose all input and output blocks are
-active and the entry is nonzero. If no restriction to five variables
-or fewer detects it, changing at most three coordinates exposes a new
-interaction while preserving all previous ones. Only quadratically
-many such moves are possible. A Lean formalization verifies the finite
-search and its rank output.
+rank of an affine matrix over any field when each variable has a
+coefficient matrix of rank at most two. The constant matrix is
+unrestricted. This gives a deterministic identity test for determinants
+in which each variable occurs at most twice, a problem listed as open
+by Aravind and Joglekar in 2015. The algorithm returns a maximum-order
+nonzero minor and a point witnessing it, over an extension if necessary.
+Even the first rank increase can require changing every coordinate. To make
+progress at fixed rank, we track terms that cancel in a Schur complement
+entry. Over a sufficiently large working field, if the entry is nonzero,
+all its terminals are active and every restriction to five or fewer variables
+vanishes, a change on at most three coordinates creates a new
+interaction while preserving the old ones. Only quadratically many
+such moves are possible. A Lean formalization proves correctness,
+termination, polynomial instruction bounds and bounds on rational
+intermediate sizes for executable pseudocode.
 \end{abstract}
 \vspace{3pt}
 \section{Introduction}\label{sec:intro}
@@ -99,12 +99,10 @@ its determinant. Repeating a symbol allows two such terms to cancel.
 In the matrix with both rows equal to $(x,y)$, the two matchings
 contribute $xy$ and $-yx$.
 
-How much changes when a symbol can occur twice? In 2015 Aravind and
-Joglekar \cite[\S5]{aj} explicitly listed polynomial identity testing
-for such determinants as an open problem. We give a deterministic
-algorithm for this case that also computes the rank of rectangular
-matrices. We state the result in a form invariant under changes of
-row and column bases.
+What if each symbol can occur twice? Aravind and Joglekar
+\cite[\S5]{aj} recorded the determinant identity test for this case as
+open in 2015. We solve it in a form invariant under changes of row
+and column bases.
 
 Let $\F$ be a field, let $x_1,\ldots,x_m$ be independent commuting
 indeterminates, and put
@@ -115,22 +113,26 @@ Given the matrices explicitly, we seek the \emph{commutative rank}
 $r_*=\rk_{\F(x_1,\ldots,x_m)} A(x)$.
 
 \begin{theorem}\label{thm:main}
-Suppose $\rk A_i\le 2$ for $1\le i\le m$. There is a deterministic
-algorithm that computes $r_*$, the indices of a nonzero minor of order
-$r_*$, and a point where that minor is nonzero. It uses polynomially
-many field operations and zero tests. With a grid of $32(m+2)^3$
-distinct field elements available, $O((n+p+m+1)^{14})$ arithmetic
-operations suffice.
+Suppose $\rk A_i\le 2$ for $1\le i\le m$. Set $N=m+n+p+1$ and
+\[
+ \mathcal W=N^4+np(1+\min(n,p))(m+1)^{11}.
+\]
+A deterministic algorithm computes $r_*$, row and column indices of
+a minor of order $r_*$, and a point where that minor is nonzero.
+With $32(m+2)^3$ distinct field elements supplied, it uses
+$O(\mathcal W)$ instructions, hence $O(N^{14})$. The output point
+uses only the first three elements. Over $\Q$ it constructs its grid
+within the same bound and returns a point in $\{0,1,2\}^m$.
 
-The algorithm takes polynomial bit time over $\Q$ and over explicitly
-represented finite fields with efficient arithmetic. The point may
-lie in an extension of the input field. Over $\Q$ it can be chosen
-in $\{0,1,2\}^m$.
+Without a grid, $O(\mathcal W N^{141})$ base-field instructions
+suffice, hence $O(N^{155})$, with a witness in $\{1,u,u^2\}^m$ for one
+indeterminate $u$. For dense inputs the bit complexity over $\Q$ and
+explicit finite fields with efficient arithmetic is polynomial.
 \end{theorem}
-There is no restriction on $A_0$, on the overlap among the row or
-column spaces of the $A_i$, or on the characteristic. For $n=p$,
-testing $r_*=n$ decides whether $\det A(x)$ is a nonzero polynomial.
-The general problem with unbounded coefficient ranks remains open.
+The bounds include zero tests, index arithmetic and single-cell array
+operations (Section~\ref{sec:complexity}). They allow arbitrary $A_0$ and
+all characteristics. When $n=p$, the test $r_*=n$ decides whether
+$\det A(x)$ is a nonzero polynomial.
 \page
 \subsection{From rank-two coefficients to read-twice determinants}\label{sec:occurrences}
 Call a matrix \emph{read-twice} if its entries are field elements or
@@ -174,7 +176,7 @@ In 2006 Harvey, Karger and Yekhanin
 size and number of occurrences. Their chart left open, for example,
 the case of two occurrences over the three-element field. They proved
 that deciding whether a read-twice matrix has a nonsingular completion
-over $\F_2$ is NP-complete \cite[Cor.~3]{hky}. Theorem~\ref{thm:main}
+over $\F_2$ is NP-complete \cite[Cor.~3, 10]{hky}. Theorem~\ref{thm:main}
 gives a sharp boundary for two occurrences.
 
 \begin{corollary}\label{cor:completion}
@@ -246,8 +248,8 @@ Theorem~\ref{thm:main} allows both kinds of structure to be absent.
 \paragraph{Why noncommutative rank does not suffice.}
 Deterministic algorithms for noncommutative rank \cite{ggow,iqs}
 compute an upper bound on $r_*$. For rank-two coefficients Iwamasa
-\cite[Thm.~1.1]{iwamasa} showed that the second blow-up already
-attains that bound after normalization. For $T$ above, substitute the $2\times2$
+\cite[Thm.~1.1]{iwamasa} proved that the generic second blow-up of
+the homogenized pencil attains that bound after division by two. For $T$ above, substitute the $2\times2$
 matrices $I,E_{12},E_{21}$ for $x,y,z$, where $E_{ij}$ are matrix
 units. The resulting $6\times6$ matrix is nonsingular since eliminating
 the first two block rows leaves
@@ -297,9 +299,9 @@ so we may draw a single edge $ij$ for the two interactions. The graph
 retains information that is lost in the coefficients of the commutative
 power series.
 
-For the moment suppose that every $a_i$ and $b_i$ is nonzero. We call
-such a system \emph{active}. Repeat the following search in coordinates
-relative to the current point.
+Call the rows $a_i$ and columns $b_i$ the \emph{terminals}. First suppose
+they are all nonzero, so the system is \emph{active}. Work over a field
+with the grid in Theorem~\ref{thm:main}. Repeat the following search.
 \begin{enumerate}[leftmargin=1.65em,label=\arabic*.]
 \item \textbf{Test the scalar.} Set all but at most five variables to zero
 and test each resulting restriction. If a restriction of $h$ is nonzero, find a regular
@@ -453,29 +455,28 @@ line spanned by $b_i$. This turns a zero interaction into a dependence
 of two columns. At most one vertex of each type remains, giving $|W|\le3$.
 
 \subsection{From the proof to a finite search}
-The algorithm never constructs $S$. The numerator of $h$ has individual
-degree at most two. Three values per variable suffice to detect a nonzero
-restriction. Nine values suffice to detect a new interaction.
-A separate line search preserves the old interactions. There are
-$O((m+1)^5)$ scalar tests on constant-size matrices. For each of
-$O((m+1)^3)$ choices of coordinates to change we can update all
-interactions in $O((m+1)^2)$ field operations. With at most $m(m-1)$
-moves, this gives $O((m+1)^7)$ operations per active transfer.
+The algorithm never constructs $S$. It tries supports of size at most
+five. Three values per variable detect a nonzero numerator, possibly
+at a pole. A line through that point finds a regular witness.
+Nine values detect a new interaction at a regular point. A second
+line search preserves the old interactions. The verified program
+simplifies both local tests by using 42 values and checking regularity
+directly (Sections~\ref{sec:algorithm} and~\ref{sec:complexity}).
 
-For arbitrary inputs and outputs, we first restrict to blocks with nonzero
-inputs, then to those with nonzero outputs among them. If the restricted scalar
-vanishes, the question is whether a translation on these blocks can
-activate another one. Each prospective new coordinate is itself a scalar
-transfer. This allows a call on the smaller system. If no coordinate
-can be activated, eliminating the active blocks certifies vanishing.
-Section~\ref{sec:activation} explains how to keep the inputs nonzero
-during these calls.
+There are $O((m+1)^5)$ constant-size scalar tests. Trying all triples
+and ordered pairs has the same cost. With at most $m(m-1)$ changes,
+this gives $O((m+1)^7)$ instructions per active transfer.
 
-Each activation level makes $O((m+1)^2)$ calls to the next level,
-giving $O((m+1)^{11})$ per residual entry. Testing at most $np$ entries
-per rank and increasing rank at most $\min(n,p)$ times yields
-$O((n+p+m+1)^{14})$ field operations with a suitable grid
-(Section~\ref{sec:complexity}).
+What if a terminal vanishes? First keep only blocks with nonzero
+inputs, then only those with nonzero outputs among the survivors.
+When a restricted scalar vanishes, ask whether moving on these blocks
+can activate another terminal. Each coordinate of that terminal is again
+a scalar transfer. If none can be activated, elimination certifies that
+the full scalar vanishes (Section~\ref{sec:activation}).
+
+Each of these two levels makes $O((m+1)^2)$ calls to the next.
+This gives $O((m+1)^{11})$ per entry. We test at most $np$ entries
+on each of at most $1+\min(n,p)$ passes, including the final one.
 \page
 \linespread{1.05}\selectfont
 \section{From rank augmentation to a scalar transfer}\label{sec:reduction}
@@ -852,16 +853,16 @@ as required.
 \section{Turning the alternative into an algorithm}\label{sec:algorithm}
 
 \subsection*{Interpolation and regular points}
-Work over a field with at least $B=32(m+2)^3$ distinct available elements,
-including zero and one. Put $\Delta=\det(I-CX)$. The bordered determinant
+Use a grid of $B=32(m+2)^3$ distinct elements. The constants $0,1$
+are available separately. Put $\Delta=\det(I-CX)$. The bordered determinant
 \[
- N(x)=\det\begin{pmatrix}I-CX&b\\-aX&0\end{pmatrix}=\Delta h(x)
+ P_h(x)=\det\begin{pmatrix}I-CX&b\\-aX&0\end{pmatrix}=\Delta h(x)
 \]
 has individual degree at most $d_i\le2$ in $x_i$ by column multilinearity.
 So does $\Delta$. A restriction to five or fewer variables is zero precisely
-when $N$ vanishes on a three-point grid in those variables. A nonzero
-evaluation $y$ of $N$ may have $\Delta(y)=0$. On the line $\lambda y$,
-$N$ is nonzero at $1$ and $\Delta$ at $0$, so trying distinct scalars
+when $P_h$ vanishes on a three-point grid in those variables. A nonzero
+evaluation $y$ of $P_h$ may have $\Delta(y)=0$. On the line $\lambda y$,
+$P_h$ is nonzero at $1$ and $\Delta$ at $0$, so trying distinct scalars
 finds a regular witness.
 
 For a translation on $W$, the entries of $a',b',C'$ have denominator
@@ -875,7 +876,8 @@ points suffices.
 \subsection*{Preserving earlier progress}
 After finding a desired translation $y$, test $\lambda y$. Keep one
 nonzero coordinate of every previously active block and all previously
-nonzero directed interactions, together with the new interaction. Each old
+nonzero directed interactions, together with the new interaction.
+For the block test the code need only check that the block stays nonzero. Each old
 condition has a nonzero numerator at $\lambda=0$ and the new one at
 $\lambda=1$. On this line the degrees of the numerators of individual
 entries are at most $d\le 2m$, those of interactions at most $3d$.
@@ -953,8 +955,21 @@ coordinate row $e^\mathsf{T}$ of block $j$, test
 \]
 This transfer has all inputs active and its output is allowed to be sparse.
 It is a coordinate of $b_j^D$. A witness activates the new input block by
-a translation preserving the old inputs. If all tests vanish, eliminating
-$D$ leaves zero constant and zero input on the complement.
+a translation preserving the old inputs. The verified program also
+preserves the old nonzero outputs in this step. If all tests vanish,
+eliminating $D$ leaves zero constant and zero input on the complement.
+
+\subsection*{Implementing a restriction}
+The Lean program factors every coefficient through two coordinates, padding
+unused columns of $U_i$ and rows of $V_i$ with zeros. A Boolean mask
+selects the blocks. In an all-active call we disconnect each excluded
+block by zeroing its block row and column of $C$ and giving it
+$b_i=e_1$, $a_i=e_2^\mathsf{T}$. That block is active and contributes
+$x_i e_2^\mathsf{T} e_1=0$. We discard its coordinate on return.
+A useful early exit on a retained set $S$ tests $a_i b_i=0$ and
+$a_i C_{ij}=0$ for all $i,j\in S$. The first conditions kill the
+linear term and the second give $a_S X_S C_{SS}=0$, killing all
+higher terms. Both tests just scan the indicated blocks.
 
 \subsection*{Termination}
 Each routine enlarges its own active set at most $m$ times. A call in a
@@ -965,65 +980,211 @@ current base point. These two nested reductions have fixed depth.
 Together with Section~\ref{sec:reduction} this proves correctness.
 \page
 \section{Complexity and fields}\label{sec:complexity}
-\subsection*{Arithmetic cost}
-Assume that the field grid is available. Put $N=n+p+m+1$.
-For an all-active transfer, testing the scalar restrictions costs
-$O((m+1)^5)$ by direct elimination on matrices of order at most eleven.
-For the interaction search there are $O((m+1)^3)$ choices of a set of at
-most three vertices. At each grid point, the formulas
-in \eqref{eq:elim} update all entries and interactions in $O((m+1)^2)$
-operations. For a shift supported on $W$ the formulas also apply when
-$i$ or $j$ lies in $W$, before discarding any blocks.
-The line search for such a shift also fits $O((m+1)^5)$ by using the
-small support. There are at most $O((m+1)^2)$ rounds. The all-active
-algorithm therefore uses $O((m+1)^7)$ operations.
+\subsection*{Unit-cost model}
+A scalar operation in $\F$ costs one instruction, as does a zero test.
+An index operation, comparison, branch or access to one array cell also
+costs one instruction. A cell contains a scalar, an index or a handle.
+We represent a set of blocks by a Boolean mask. Membership reads
+one cell and building the mask inspects each candidate. We use no
+operation that compares entire arrays or encodes a collection of entries
+in one integer. The input consists of the $m+1$ dense sheets of
+\eqref{eq:pencil} and, when supplied, the grid of Section~\ref{sec:algorithm}.
+Copying them takes $O((m+1)np+B)$ instructions.
 
-Each activation routine makes $O((m+1)^2)$ calls to the preceding routine.
-Line searches for activation, even at $O((m+1)^3)$ operations per trial,
-are absorbed by the bound. One unrestricted transfer costs
-$O((m+1)^{11})$. There are at most $(1+\min(n,p))np$ such calls.
-Factoring each coefficient, forming the pivot data at each rank, and
-checking each trial in the final compression cost $O(N^3)$ per instance.
-There are $O(N)$ such instances. Altogether the arithmetic cost is
+\paragraph{Dense subroutines.}
+For dimensions at most $s$, a dot product uses at most $s$
+multiplications and $s$ additions, with a bounded number of accesses
+and index operations per term. A product computes at most $s^2$ dots.
+At each pivot, scan at most $s^2$ cells for a nonzero residual,
+record its row and column and apply a rank-one update to each of a
+constant number of tables. Each cell needs only a bounded number
+of old entries and arithmetic operations. There are at most $s$
+pivots and one unsuccessful scan. This proves an $O((s+1)^3)$ bound
+for either product or elimination, including the padded inverse.
+The same order covers a translation on $s$ blocks.
+
+\paragraph{Active search.}
+For these cost estimates put $M=m+1$. The verified program tests regularity directly on the
+first 42 grid values. A local test involves at most five blocks, hence
+dimension $d\le10$. On a line a scalar numerator times its denominator
+has degree at most $2d$, and an interaction numerator times the regularity
+determinant has degree at most $4d$. Even excluding zero costs just one
+more value. Successive coordinate choices therefore need at most
+$4d+2\le42$ distinct values. The individual degree bounds in
+Section~\ref{sec:algorithm} also justify this choice.
+
+Scan padded tuples of five block--value pairs, or two endpoints and
+three such pairs. Both scans have length $O(M^5)$. Each tuple uses
+bounded work by restricting to its support and the endpoints.
+Once an interaction is found, try at most $B=O(M^3)$ line parameters.
+For each, test the old terminals and all ordered pairs in $O(M^2)$
+work, using only the changed blocks and the endpoints of each test.
+This includes endpoints touched by the shift. Rebuilding the center
+costs $O(M^3)$ per round. At most $m(m-1)+1$ rounds cost $O(M^7)$.
+
+\paragraph{Activation and rank.}
+With lower-level cost $T$, a round tries at most $2m$ terminal
+coordinates and one direct call. At each coordinate, choosing a legal
+probe costs $O(M^4)$ by a grid scan. One lower-level call and a line
+scan of $B$ full translations cost $O(T+M^6)$. At most $M$ rounds
+give $O(M^2(T+M^6))$. The two levels thus cost $O(M^9)$ and
+$O(M^{11})$, respectively. The rank search uses at most
+$np(1+\min(n,p))$ calls. Factoring all coefficients, rebuilding the
+shared matrices on each pass and testing at most $3m$ changes of point
+take $O(N^4)$ more. This gives $O(\mathcal W)$, hence $O(n^{14})$ for
+square pencils with $m=O(n)$ and $O(n^{25})$ for $m=O(n^2)$.
+
+\begin{center}\small
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Computation & Repetitions & Total cost\\
+\midrule
+Active search & $\le m(m-1)+1$ rounds & $O(M^7)$\\
+Output activation & $\le M$ rounds & $O(M^9)$\\
+Input activation & $\le M$ rounds & $O(M^{11})$\\
+Testing residual entries & $\le np(1+\min(n,p))$ calls &
+  $O(np(1+\min(n,p))M^{11})$\\
+Shared tables and final point & $O(N)$ dense solves & $O(N^4)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\page
+\subsection*{Why the intermediate sizes stay polynomial}\label{sec:height}
+A direct bound on one update can lose a factor polynomial in $N$.
+Repeating such a bound at every pivot or change of center would give
+no useful estimate. We use two invariants. Each pivot is described by
+a minor of the matrix at the start of its elimination. Each center is
+described by the sum of the displacements accepted since the start of
+its own call.
+
+For $a/b\in\Q$ in lowest terms, $b>0$, define its height as the least
+$H$ with $|a|,b\le2^H$. For a fraction in $\F(u)$, use the least
+common upper bound on the degrees of a polynomial numerator and
+a nonzero polynomial denominator representing it. In both cases
+an operation on heights $H,K$ gives height at most $H+K+1$.
+A dot product of length $s$ therefore costs at most $1+s(H+K+2)$
+in height, including partial sums. For a determinant of order $s$ with
+entry heights at most $H$, the bound
 \[
- O\bigl(N^4+np(1+\min(n,p))(m+1)^{11}\bigr)=O(N^{14}).
+                     8(s+1)^4(H+1)
 \]
-For an $n\times n$ pencil this gives $O(n^{14})$ if $m=O(n)$
-and $O(n^{25})$ if $m=O(n^2)$. These are upper bounds. Zero tests
-and indexing also take polynomial time.
+suffices. Clear denominators separately in each column. In the rational
+case each resulting integer has magnitude at most $2^{sH}$ and there
+are at most $s!$ products in the determinant. In the polynomial case
+each entry has degree at most $sH$ and addition preserves the maximum
+degree bound. Dividing by the product of the column denominators gives
+the assertion in both cases.
 
-\subsection*{Heights and exact arithmetic}
-Over $\Q$ use the integer grid from zero to $B-1$. The positions tested
-are sums of grid vectors and products by grid scalars. Witnesses in the
-all-active loop are sums of polynomially many such terms. The two
-activation routines add only two more levels of scaling. The rank loop
-only adds positions. Thus the positions have polynomial bit length.
+\paragraph{Elimination and translation.}
+For a matrix $M$, let $G$ denote the inverse of its current pivot
+submatrix, extended by zeros. The other three tables are $I-MG$, $I-GM$ and $M-MGM$.
+The entries of $G$ are ratios of minors of $M$. The preceding estimates
+give $64(s+1)^6(H+1)$ for all four tables when the dimensions are
+at most $s$. The temporary values in a pivot update, including division by
+the pivot, fit $512(s+1)^6(H+1)$. Substitution in \eqref{eq:translate}
+gives $10^8 N^{10}(H+1)$ for a translation on at most $m$ blocks when
+the old data and displacement have heights at most $H$.
 
-Store the accumulated translation at each level. Recompute the center
-once per round from that level's initial data by \eqref{eq:translate}.
-Test short shifts from that center using just their support. Rebuild
-the rank pivot from $A(t)$ as well. This avoids recursively propagating a height
-bound through polynomially many updates. Entries of each solve are ratios
-of minors of a polynomial-size matrix. Clearing denominators and using
-the determinant bound shows that their bit lengths are polynomial in
-the dimension and the input heights. There are only constantly many
-nested layers of such solves. Exact elimination with reduced fractions
-or fraction-free elimination therefore gives a polynomial bit bound.
+\paragraph{Position versus temporary storage.}
+Let $H_0$ bound the input heights and $L$ the grid heights. Bound the
+returned displacements of the active solver and the two activation
+layers, in order, by
+\[
+ Y_0=1+((N-1)^2+1)(2L+3),\qquad
+ Y_{i+1}=1+N(L+Y_i+2)\quad (i=0,1).
+\]
+The first solver adds at most $(N-1)^2+1$ vectors formed from grid
+values and line parameters. Each activation layer adds at most $N$
+scaled answers from the preceding level. The rank loop adds at most
+$N-1$ displacements of height $Y_2$. All the other tables are rebuilt.
+In particular, the temporary height of a failed line test never becomes
+the input height of a later round.
 
-\subsection*{Small fields and witness compression}
-For $\F_q$ with $q<B$, enumerate monic polynomials of the least degree
-$k$ with $q^k\ge B$ and test irreducibility deterministically, for example
-by Frobenius powers and gcds. There are $q^k<qB$ candidates. Extension
-does not change symbolic rank. For an abstract field with no prescribed
-grid, use $\F(u)$ and $0,1,u,u^2,\ldots$ instead. The same fixed-depth
-argument for positions and minors bounds degrees polynomially, using
-polynomial arithmetic and gcds over $\F$.
+More precisely, write $H$ for the height supplied to one scalar
+search. With the corresponding $Y_i$ above, the three peak bounds are
+\[
+ \begin{array}{ll}
+ \text{All terminals active} &10^{26}N^{10}(H+Y_0+1),\\
+ \text{Every input active}   &10^{36}N^{20}(H+Y_1+1),\\
+ \text{General terminals}    &10^{46}N^{30}(H+Y_2+1).
+ \end{array}
+\]
+The first uses one dense translation and solves on at most five blocks.
+Each additional layer passes the translated system, possibly with a
+perturbed input, down one level. Its own line search needs a second
+translation, whose result stays local. The rank pass contributes one
+more factor of $N^{10}$ for evaluation, elimination and shared products.
+Expanding these fixed layers in \leanfile{Peak} gives the common bound
+\begin{equation}\label{eq:height}
+ 10^{54}N^{40}(H_0+Y_2+L+1)
+       \ \le\ 10^{60}N^{44}(H_0+L+1).
+\end{equation}
+\page
+\subsection*{Rational inputs}
+Use the grid $0,1,\ldots,B-1$. Let $\ell$ be the maximum binary length
+of a reduced input fraction, counting one bit for the sign and one
+digit for zero. Take $\ell=0$ on an empty array. Put
+\[
+          d_*=10^{64}N^{47},\qquad D=(\ell+1)d_* .
+\]
+Since $B\le256N^3$, substituting $H_0=\ell$ and $L=B$ in
+\eqref{eq:height} bounds the height of every stored rational by $D$.
+Its binary length is at most $2D+3$.
 
-Fix a maximal nonzero minor at the returned point. Its degree in any one
-variable is at most two. Replace one coordinate at a time with one of three
-distinct scalars, always keeping that minor nonzero. For $\F_2$ one may take the
-three scalars in $\F_4$ and work in a common extension during this step.
-This finishes the proof of Theorem~\ref{thm:main}. \hfill$\square$
+For each gate, form the ordinary cross products, normalize
+the sign and divide numerator and denominator by their positive gcd.
+Each product has magnitude at most $2^{2D}$, the unreduced numerator
+at most $2^{2D+1}$. The Euclidean algorithm starts with the absolute
+raw denominator as divisor. In two divisions the positive divisor at
+least halves, giving at most $4D+1$ Euclidean rounds per gate. Dividends,
+divisors, quotients, products of quotient and divisor, and remainders
+are all bounded by $2^{2D+1}$. These estimates concern the arithmetic
+on the executed path. Ordinary binary multiplication and long division
+now give polynomial bit cost per gate.
+
+\subsection*{An arbitrary field without a grid}
+Introduce one indeterminate $u$ and use $1,u,\ldots,u^{B-1}$. Extension
+preserves symbolic rank since it preserves the vanishing of each minor.
+The entries of $\F$ have height zero in $\F(u)$. With $H_0=1$ and
+$L=B$, \eqref{eq:height} gives height at most $d_*$ throughout.
+Store each fraction as two coefficient arrays of length $d_*+1$.
+A zero test scans the numerator. A gate uses convolution to form
+$P/Q$ with $\deg P,\deg Q\le2d_*$ and $Q\ne0$. To restore the storage
+bound solve the homogeneous linear system
+\[
+             RQ-SP=0,\qquad \deg R,\deg S\le d_* .
+\]
+The height bound supplies a nonzero solution among $2d_*+2$
+unknowns and $3d_*+1$ equations. Any such solution has $S\ne0$,
+since $S=0$ forces $R=0$. Elimination and a free column therefore
+recover a short representation $R/S$ using $O((d_*+1)^3)$ instructions
+over $\F$. Including initialization, the cost is
+$O(\mathcal W N^{141})$. This conservative simulation avoids any
+assumption on the number or enumeration of base-field elements.
+
+\paragraph{The final point.}
+At a maximizing point some minor of order $r_*$ is nonzero.
+Its degree in $x_i$ is at most two. By multilinearity, a term taking
+three or more columns from $A_i$ vanishes by dependence. Replace one coordinate
+at a time by one of three distinct values, testing the rank after each
+trial. One trial keeps this minor nonzero. The program may accept
+any trial maintaining rank, so the minor used to justify the next
+step may change. A last elimination returns its indices. We return
+these indices, the rank and one of three labels per variable.
+
+Over an explicit finite field with efficient arithmetic, one also gets
+polynomial bit time. Using $\F_4(u)$ over $\F_2$ permits a final point
+in $\F_4^m$. A prescribed triple works as in Corollary~\ref{cor:completion}.
+
+\paragraph{Bit-time interpretation.}
+Indices are positions, counts, strides and fixed powers of dimensions.
+Loops carry masks, indices and addresses. Array lengths and loop bounds
+are polynomial in $N$, so indices use $O(\log(N+2))$ bits. Even scanning
+the records at each access takes polynomial time on a Turing machine.
+If $np>0$, the dense input length dominates $N$ up to a constant.
+For $np=0$ return rank zero and empty index lists immediately, counting
+the $m$ output labels in the length if requested.
+This proves Theorem~\ref{thm:main}.\hfill$\square$
 \page
 \section{Two extensions}\label{sec:extensions}
 \subsection{Binary weights on rank-one updates}
@@ -1115,7 +1276,9 @@ If $\det(Q-P)=0$ for all sampled pairs, fix a sample $P$ and let $L$ be
 the linear span of the differences $Q-P$. Each difference is singular,
 and pairwise differences are singular. Polarizing the determinant shows
 that $\det$ vanishes on $L$. Thus $P+Z$ with $Z$ a generic linear
-combination of a basis of $L$ gives the same span.
+combination of a basis of $L$ gives the same span. Each basis
+direction has rank at most one, as does its image under multiplication
+by $U_i,V_i$ on the left and right.
 
 Otherwise take $P,Q$ with $K=(Q-P)^{-1}$ defined. Let $D(X,P)$ be the
 polar form $\det(X+P)-\det X-\det P$, and set
@@ -1199,56 +1362,139 @@ vertex. For $m>5$ all blocks are active, $h=x_1\cdots x_m$, and the
 initial interaction graph is complete. Neither outcome of
 Theorem~\ref{thm:alternative} holds. This example rules out this particular test. It gives no general lower bound.
 \page
-\section{Formal verification of the search}\label{sec:formal}
-The accompanying Lean~4.28 project checks the algebra and the search
-argument. The formal statement uses $m$ two-dimensional blocks. Padding by
-a zero channel handles a coefficient of rank less than two. It allows the
-constant matrix to have any rank, including zero.
+\section{Formal verification of the algorithm}\label{sec:formal}
+The main theorem is \texttt{SymbolicRank.edmonds\_rank\_two}
+in \leanfile{Edmonds}. Its conclusion has the following form.
+\begin{center}
+\begin{minipage}{.89\linewidth}
+\ttfamily\small
+\textcolor{sea}{theorem} edmonds\_rank\_two\\
+\hspace*{1em}$\colon$ $\exists$ c $\colon$ Indexed.Controllers, c = Indexed.algorithms $\land$\\
+\hspace*{3.5em}Indexed.Specification c
+\end{minipage}
+\end{center}
+The tuple in \leanfile{RPrograms} contains three executable commands.
+Each is fixed before the dimensions, scalar field or input entries
+are given. The specification quantifies over all $m,n,p$, including
+zero, and all matrices satisfying the rank promise. The routines take
+no pivot, factorization, oracle for the scalar problem or a priori
+input bit bound. A supplied grid must have pairwise distinct elements.
+These input conditions are promises.
 
-\subsection*{What the final theorem says}
-In \leanfile{RankTwo}, \texttt{SymbolicRank.rank\_two\_search} asserts
-that a trace exists for each instance over an infinite field, and that
-\emph{every} valid trace has the following property. Its output is a point
-$x$ and a number $s$ of successful rank augmentations, with
+\subsection*{Inputs, outputs and guarantees}
+The initial array stores $A_0,A_1,\ldots,A_m$ by rows and then the
+grid, if supplied. The output is an integer $r$ and three arrays.
+The first two list $r$ row and $r$ column indices. The third gives
+one label in $\{0,1,2\}$ per variable. With $I,J$ the listed indices
+and $t$ the decoded point, the proof establishes
 \[
- s\le p-\rk A_0,\qquad
- \rk A(x)=\rk_{\operatorname{Frac}(\F[x_1,\dots,x_m])} A.
+       \rk_{\F(x)}A(x)=r,\qquad \rk A(t)=r,\qquad
+       \det A(t)[I,J]\ne0 .
 \]
-The extension theorem \texttt{all\_fields} in \leanfile{Extension}
-removes the infinitude hypothesis on the coefficient field by running the
-search over $\F(u)$. The equality compares with the original polynomial
-matrix over $\F$. In \leanfile{Compress}, \texttt{maximum\_on\_three}
-shows the existence of a maximizing point in $D^m$ for any $D\subseteq\F$
-of size at least three. The proof uses a separate rank perturbation bound.
+A minor witnesses the lower bound. The implication from a failed
+search to vanishing of all residual entries gives the upper bound.
+The code writes each index separately.
+\begin{center}\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+Command & Input field & Label values & Event bound $U$\\
+\midrule
+\texttt{withGrid} & Any, with grid $g$ & $g_0,g_1,g_2$ & $10^{29}\mathcal W$\\
+\texttt{overQ} & $\Q$ & $0,1,2$ & $10^{29}\mathcal W$\\
+\texttt{anyField} & Any, no grid & $1,u,u^2$ & $10^{230}\mathcal W N^{141}$\\
+\bottomrule
+\end{tabular}
+\end{center}
 
-\subsection*{Finite traces}
-The constructors of a trace specify the permitted steps. The terminal
-cases of the active search are a successful scalar grid test, or the
-exhaustion of both scalar and interaction tests. A motion requires a
-finite grid point preserving activity and existing interactions while
-adding an interaction. The proof counts all changes of center. Each
-activation loop makes at most $m$ changes, and each active search makes
-at most $m(m-1)$. A successful subroutine returns an actual witness,
-lifted by addition along the trace.
+\subsection*{How the count is tied to the answer}
+A command in \leanfile{RCore} is a finite tree of returns, arithmetic
+gates, tests, sequencing, branches, bounded loops and calls to fixed
+subcommands. Index literals are below 128. An expression can project one component, do elementary
+arithmetic or a comparison on indices, construct a pair of handles,
+read one array cell, or append one cell. It cannot invoke a host
+function. Arrays are indexed buffers. A checked
+read past the length returns a reference to the scalar constant zero.
+This implements implicit zero vectors and the tails of constant polynomials. Reads of field elements
+are checked separately and must always be valid. Each array handle
+carries a logical length. An append writes one new cell and advances
+that length. The long arrays grow along a single sequence of appends,
+so no step needs to copy a prefix.
 
-For simplicity the verified version uses a single grid of size
-$8m^3+9m^2+14m+4$ for all searches. On a line the entries of the
-adjugate and determinant have degree at most $2m$. This bounds the
-exceptional points for each test. Finite union bounds and successive
-coordinate changes then give the grid guarantee. Every support in the
-active search has size at most five, so this version still takes polynomially
-many operations. Sections~\ref{sec:algorithm}--\ref{sec:complexity} give sharper bounds using individual
-degrees and the short line searches implemented in Python.
+The interpreter in \leanfile{RCostExec} computes the output, final
+scalar array and time together. For instance, if two operand
+expressions take $u,v$ instructions, a gate uses $10+u+v$,
+including the scalar reads, arithmetic and append. A test uses $7+u$.
+Each branch charges its condition and the selected arm. No constructor
+accepts a user-supplied running time. Height measurements and validity
+assertions are used in the proof alone.
+\page
+\subsection*{Why two descriptions of the computation are useful}
+The algebraic proofs are simplest when a matrix is a typed family of
+addresses and every arithmetic result has a new address. The type
+\texttt{Job} in \leanfile{UCore} implements this convention. It records
+arithmetic gates, zero tests and explicit visits. The inductive relation
+\texttt{Stops} in \leanfile{UTermination} witnesses a finite execution.
+It has no rule for division by zero or an invalid scalar read. Each
+gate adds one scalar cell. Thus a run with $g$ gates ends with exactly
+$g$ more scalar cells than it started with.
 
-\subsection*{Verification boundary}
-The files define mathematical search relations. The kernel checks
-correctness, existence of traces and the strict progress bounds.
-The arithmetic and bit complexity analysis in Section~\ref{sec:complexity}, the Python
-code, and the extensions in Section~\ref{sec:extensions} are separate. The kernel checks
-of the main theorems use only propositional extensionality, classical
-choice and quotient soundness. Run \texttt{bash recheck.sh} in the \texttt{lean/}
-directory after installing the dependencies to rebuild and replay the
-project modules.
+There is a potential accounting issue here. A function from index pairs
+to addresses could hide an arbitrarily long computation. The proof
+therefore constructs a first-order command for each procedure. A row of
+a matrix, for example, is a base offset and an array handle. Reading
+its $j$th entry computes the offset and accesses just that cell.
+An entire new row must be tabulated by a loop if it is to be stored.
+
+Forgetting the index charges of a command gives a job. The relation
+\texttt{Same} in \leanfile{RReal} matches this job to the typed one
+gate by gate, including the operands and continuations for each test
+outcome. A visit remains for each loop iteration, including one that
+exits early. If there are $g$ gates, $z$ tests and $v$ visits, put
+$E=6g+4z+4v$. For a fixed command $c$,
+\leanfile{RCost} proves that the same execution has instruction count
+$T$ satisfying
+\[
+                 E\le T\le K_c(E+1),\qquad K_c=\texttt{c.factor}.
+\]
+Indeed, each expression has a fixed maximum cost. Sequencing adds the
+two allowances, branching adds the test and the larger allowance,
+and each loop visit pays for a body execution. Induction over the syntax
+and the remaining loop count proves the inequality. The bounds on the
+previous page give $E\le U$. The factor $K_c$ is independent of the
+dimensions, field, data and input bit lengths.
+
+\subsection*{From the local lemma to the main theorem}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}Xll@{}}
+\toprule
+Proof obligation & Typed computation & First-order code\\
+\midrule
+Pivots and rank-one updates & \leanfile{UElim} & \leanfile{RElim}\\
+Factorization & \leanfile{UFactor} & \leanfile{RFactor}\\
+Shared matrices & \leanfile{UFacEntry} & \leanfile{RFacEntry}\\
+Active search & \leanfile{UTinySolve} & \leanfile{RTinyJob}\\
+Two levels of activation & \leanfile{UScalar} & \leanfile{RScalar}\\
+Rank increases & \leanfile{URank} & \leanfile{RRank}\\
+Three-value point and final minor & \leanfile{UShort} & \leanfile{RShort}\\
+Base-field simulation & \leanfile{USim} & \leanfile{RSim}\\
+All three calling conventions & \leanfile{UEntry} & \leanfile{REntry}\\
+\bottomrule
+\end{tabularx}
+\end{center}
+In \leanfile{RProof}, \texttt{Finishes} combines the valid finite
+execution, instruction bound and result. For the rational command,
+\texttt{SmallRationals} covers the same path and the final scalar
+array, including the normalization bounds in \leanfile{UGcd}.
+The compiled examples in \leanfile{UseTheorem} recover the exponents
+$14,155,25$ from the main theorem. After fetching the mathlib cache,
+run \href{\repository/blob/HEAD/lean/recheck.sh}{\texttt{bash lean/recheck.sh}}
+from the repository root to replay the proofs and run the examples.
+
+The kernel proof uses only propositional extensionality, classical
+choice and quotient soundness. The claims about Turing machines,
+the Python implementation and Section~\ref{sec:extensions} are outside
+the Lean theorem. The abstract model leaves memory layout, compiler
+behavior and host runtime unspecified.
 \page
 \section{Implementation and reproducibility}\label{sec:code}
 The paper, Lean proofs, Python code and test cases are in the companion repository.
@@ -1298,7 +1544,7 @@ rank, then independently verifies the returned minor at the given point.
 \begin{center}
 \begin{tabular}{@{}lrrr@{}}
 \toprule
-Characteristic & Expanded instances & Rank increases & Structured transfers\\
+Characteristic & Expanded instances & Augmentations & Structured transfers\\
 \midrule
 $0$   &400&144&12\\
 $2$   &400&184&12\\
@@ -1308,14 +1554,16 @@ $101$ &400&144&12\\
 \bottomrule
 \end{tabular}
 \end{center}
+An augmentation is one successful rank pass, even if the gain exceeds one.
 The last column counts four sizes each of the squared-product example,
 a path, and a cancellation between opposite orders. Further checks cover
 sparse outputs and delayed edge creation. The seed $20261226$ is used
 only for test data. The rank algorithm makes no random choices.
 
 \paragraph{Preparation of the manuscript.}
-OpenAI Codex assisted with revising the exposition, checking references,
-preparing figures and reproducing the computational checks.
+OpenAI Codex assisted with the exposition, reference checks, figures,
+Python changes and tests, and development of the Lean programs and
+proofs of correctness, instruction bounds and rational size bounds.
 \page
 \phantomsection
 \pdfbookmark[1]{References}{refs}

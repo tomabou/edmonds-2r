@@ -1,0 +1,127 @@
+# A deterministic algorithm for Edmonds’ problem with coefficients of rank at most two
+
+**Kazuki Matoya** · `tomabou/edmonds-2r` · [Paper (PDF)](paper/main.pdf) · [LaTeX source](paper/main.tex) · [Cite the software](CITATION.cff) · [日本語](README.ja.md)
+
+The algorithm computes the rank of an affine matrix over the rational function field of independent commuting variables. The input has the form
+
+$$
+A(x)=A_0+\sum_{i=1}^{m}x_i A_i,\qquad
+A_i\in\mathbb F^{n\times p},\qquad
+\operatorname{rank} A_i\le 2\quad(1\le i\le m).
+$$
+
+The constant matrix $A_0$ is arbitrary. The coefficient matrices may be rectangular or nonsymmetric, and their row and column spaces may overlap freely. For a square matrix, testing whether the computed rank is full decides whether its determinant is a nonzero polynomial.
+
+The [reference implementation](rank2.py) returns the rank, a minor of that order and a point where the minor is nonzero. The point certifies a lower bound. The proof that the search can stop certifies the upper bound.
+
+## How this answers the read-twice question
+
+[Edmonds (1967, p. 244)](https://doi.org/10.6028/jres.071B.033) asked for an efficient rank algorithm when the same indeterminate can occupy several positions. A specific case was listed as open by [Aravind and Joglekar (2015, §5)](https://arxiv.org/pdf/1508.06511v1#page=12). Can one decide deterministically in polynomial time whether a square matrix has identically zero determinant when each entry is a field constant or a variable and each variable occurs at most twice?
+
+In such a *read-twice* matrix, every variable coefficient has at most two nonzero entries, hence rank at most two. The algorithm tests whether the commutative rank is smaller than the order of the matrix. It also handles dense coefficients of rank two. The paper shows how to convert these to the read-twice form by adding at most $4m$ rows and columns while preserving the determinant in the square case. The general case of variable coefficients of rank three or higher lies outside this theorem.
+
+## Try the algorithm
+
+Run these commands from the repository root with Python 3.10 or newer. The rational examples only need the standard library.
+
+```sh
+python rank2.py --stdlib triangle.json
+python rank2.py --stdlib --no-shortcuts chain7.json
+python verify.py --stdlib
+```
+
+- [triangle.json](triangle.json) gives a $3\times3$ alternating matrix of commutative rank 2.
+- [chain7.json](chain7.json) starts at rank 14 and finishes at 15. Setting any of its seven variables to zero makes the determinant vanish identically. The search changes its base point twice, recorded as `counts.graph_grows`, before finding the rank increase. `--no-shortcuts` disables optional early zero tests.
+- [verify.py](verify.py) checks small inputs by expanding minors as sums over permutations. The standard-library run covers 40 inputs and additional structured cases.
+
+### Why the graph matters
+
+The seven-variable example explains why testing only small sets of variables at the origin can miss a rank increase. At a numerical pivot, the algorithm searches for a nonzero entry of the Schur complement. Once all input and output blocks for that entry are active, it tests restrictions to at most five variables. If all these restrictions vanish but the full entry is nonzero, some change of at most three coordinates reveals a new directed edge in a graph of interactions between blocks. The move preserves existing edges. After at most $m(m-1)$ such moves, the search either finds a witness or certifies that the entry vanishes identically. The paper gives a loose upper bound of $O((n+p+m+1)^{14})$ field operations given $32(m+2)^3$ distinct field elements for interpolation.
+
+### Check the seven-variable example independently
+
+The optional [symbolic check](scripts/check_walkthrough.py) reads `chain7.json` directly and uses SymPy to compute the determinant and the interactions along two different sequences of moves. Run it from the repository root with Python assertions enabled. The solver and its regular tests run independently of SymPy.
+
+```sh
+python -m pip install sympy==1.14.0
+python scripts/check_walkthrough.py
+```
+
+The determinant is $-(x_1\cdots x_7)^2$. Figure 1 moves coordinates 2 and 3, adding one edge at each step. The alternative value $x_3=-1$ shows how a move could erase an old edge. The Python solver tries supports in index order, so its first two moves set $x_1=x_2=1$. Along both paths the rank stays at 14 and the number of coordinates still needed drops from seven to six and then to five. The all-ones point has rank 15.
+
+### Supply a matrix
+
+Pass a JSON file as the final argument, or omit it to read standard input. For example, the matrix with diagonal entries $x$ and $1+x$ has input
+
+```json
+{
+  "A0": [[0, 0], [0, 1]],
+  "terms": [[[1, 0], [0, 1]]]
+}
+```
+
+Each element of `terms` is the coefficient of one variable, in order. All matrices must have the same positive numbers of rows and columns. Use integers or strings such as `"2/3"` for exact entries. The optional `prime` field selects a prime characteristic, in which every denominator must be invertible.
+
+| Output | Meaning |
+| --- | --- |
+| `rank` | Commutative rank over the rational function field |
+| `rows`, `columns` | Zero-based indices of the witnessing minor |
+| `assignment` | One value per variable, in the order of `terms` |
+| `rank_history` | Successive numerical ranks |
+| `counts` | Counters for the search steps taken |
+
+### Finite fields and full tests
+
+Install the optional [python-flint dependency](requirements.txt) in a virtual environment. It also speeds up rational arithmetic.
+
+```sh
+python -m pip install -r requirements.txt
+python rank2.py extension.json
+python verify.py --full --report my-results.json
+diff -u verification.json my-results.json
+```
+
+[extension.json](extension.json) adds `"prime": 2` to the diagonal example. Its determinant $x(x+1)$ vanishes at both elements of $\mathbb F_2$ but is a nonzero polynomial. The symbolic rank is 2. The program may use an extension even when a base-field witness exists. In positive characteristic, `modulus_coefficients` and each element of `assignment` list coefficients in ascending powers of the extension generator.
+
+The [recorded test report](verification.json) covers the same 400 small inputs in each of characteristics 0, 2, 3, 5 and 101, plus structured tests from [examples.py](examples.py). Only the input generator uses pseudorandomness. Run the tests with Python assertions enabled.
+
+## Check the proofs
+
+Install [elan](https://github.com/leanprover/elan) and Git. The project pins Lean 4.28.0 and mathlib v4.28.0. The first run needs network access for dependencies. From the repository root, fetch the cache for the imported modules and run the checks.
+
+```sh
+cd lean
+MATHLIB_CACHE_GET_URL=https://cache.mathlib.org/mathlib4 lake exe cache get \
+  $(grep -h '^import Mathlib\.' *.lean | cut -d' ' -f2 | sort -u)
+bash recheck.sh
+```
+
+[recheck.sh](lean/recheck.sh) builds the project with warnings treated as errors and runs Lean’s `leanchecker` on all 27 project modules. The [original verification log](lean/verification.log) used local copies of the pinned dependencies. The reported main theorems depend only on `propext`, `Classical.choice` and `Quot.sound`.
+
+| Entry point | What it proves |
+| --- | --- |
+| [RankTwo.lean](lean/RankTwo.lean) | `SymbolicRank.rank_two_search` gives existence and correctness of finite searches over infinite fields. `determinant_search` handles square matrices. |
+| [Extension.lean](lean/Extension.lean) | `all_fields` works over an auxiliary rational function field and compares the result with the original commutative rank. |
+| [Compress.lean](lean/Compress.lean) | `maximum_on_three` shows that any three distinct field elements suffice for a maximizing assignment. |
+| [Active.lean](lean/Active.lean) and [Interaction.lean](lean/Interaction.lean) | The five-variable test, three-variable moves and the progress bound. |
+| [Solve.lean](lean/Solve.lean) and [Raise.lean](lean/Raise.lean) | Activation of missing blocks, termination and rank augmentation. |
+
+Lean describes the permitted searches as mathematical relations and proves their correctness and bounds on strict progress. It uses a uniform grid. The paper and reference implementation use smaller grids tailored to individual tests. The arithmetic and bit complexity analysis, the additional applications in the paper and the Python code are outside the formal proof.
+
+## Check file integrity
+
+From an unmodified copy of this repository, run `sha256sum -c SHA256SUMS` on Linux or `shasum -a 256 -c SHA256SUMS` on macOS. The list covers all distributed files except the checksum list itself.
+
+## Rebuild the paper
+
+From the repository root, with a TeX Live installation including pdfLaTeX and TikZ, run pdfLaTeX three times to resolve cross-references. The separate output directory preserves the distributed PDF.
+
+```sh
+mkdir -p .build
+cd paper
+pdflatex -no-shell-escape -halt-on-error -output-directory=../.build main.tex
+pdflatex -no-shell-escape -halt-on-error -output-directory=../.build main.tex
+pdflatex -no-shell-escape -halt-on-error -output-directory=../.build main.tex
+```
+
+The result is `.build/main.pdf` relative to the repository root.

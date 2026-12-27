@@ -1,0 +1,83 @@
+Lean (version 4.28.0, x86_64-unknown-linux-gnu, commit 7e01a1bf5c70fc6167d49c345d3bf80596e9a79b, Release)
+Lake version 5.0.0-src+7e01a1b (Lean version 4.28.0)
+info: symbolic-rank-two: no previous manifest, creating one from scratch
+info: toolchain not updated; already up-to-date
+info: mathlib: running post-update hooks
+ℹ [1783/1810] Built Interaction (2.6s)
+info: Interaction.lean:823:0: 'RankTwo.Interaction.minimalScalarRestriction' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Interaction.lean:824:0: 'RankTwo.Interaction.localAlternativeAfterElimination' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Interaction.lean:825:0: 'RankTwo.Interaction.zeroOfNoSmallWitness' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Interaction.lean:826:0: 'RankTwo.Interaction.progressBound' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Interaction.lean:827:0: 'RankTwo.Interaction.boundedSearch' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [1784/1810] Built Local (3.4s)
+info: Local.lean:218:0: 'SymbolicRank.commonNeighbors' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [1785/1810] Built Blocks (4.4s)
+info: Blocks.lean:346:0: 'SymbolicRank.complete' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Blocks.lean:347:0: 'SymbolicRank.empty' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Blocks.lean:348:0: 'SymbolicRank.localElimination' depends on axioms: [propext, Classical.choice, Quot.sound]
+✔ [1786/1810] Built Lines (3.1s)
+✔ [1787/1810] Built Curves (4.9s)
+✔ [1788/1810] Built Transfer (5.6s)
+✔ [1789/1810] Built Generic (3.1s)
+✔ [1790/1810] Built Jets (3.8s)
+✔ [1791/1810] Built Equiv (4.4s)
+✔ [1792/1810] Built Normalize (3.8s)
+✔ [1793/1810] Built Restriction (2.7s)
+✔ [1794/1810] Built Axis (3.2s)
+✔ [1795/1810] Built Eliminate (2.7s)
+ℹ [1796/1810] Built Laws (3.1s)
+info: Laws.lean:205:0: 'SymbolicRank.Net.rules' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [1797/1810] Built Active (4.2s)
+info: Active.lean:116:0: 'SymbolicRank.Net.alternative' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Active.lean:117:0: 'SymbolicRank.Net.active_search' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Active.lean:118:0: 'SymbolicRank.Net.walk_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Active.lean:119:0: 'SymbolicRank.Net.certify' depends on axioms: [propext, Classical.choice, Quot.sound]
+✔ [1798/1810] Built Pad (2.9s)
+✔ [1799/1810] Built Activate (3.0s)
+✔ [1800/1810] Built Budget (4.1s)
+✔ [1801/1810] Built Grid (2.7s)
+✔ [1802/1810] Built Search (2.4s)
+ℹ [1803/1810] Built Solve (3.5s)
+info: Solve.lean:184:0: 'SymbolicRank.Net.active_length' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Solve.lean:185:0: 'SymbolicRank.Net.loop_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Solve.lean:186:0: 'SymbolicRank.Net.transfer_search' depends on axioms: [propext, Classical.choice, Quot.sound]
+✔ [1804/1810] Built Pivot (4.7s)
+ℹ [1805/1810] Built Raise (4.7s)
+info: Raise.lean:192:0: 'SymbolicRank.Update.maximum_rank' depends on axioms: [propext, Classical.choice, Quot.sound]
+✔ [1806/1810] Built Minors (2.0s)
+ℹ [1807/1810] Built RankTwo (5.3s)
+info: RankTwo.lean:151:0: 'SymbolicRank.rank_two_search' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: RankTwo.lean:152:0: 'SymbolicRank.determinant_search' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [1808/1810] Built Extension (4.1s)
+info: Extension.lean:93:0: 'SymbolicRank.all_fields' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [1809/1810] Built Compress (5.8s)
+info: Compress.lean:136:0: 'SymbolicRank.compress' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Compress.lean:137:0: 'SymbolicRank.maximum_on_three' depends on axioms: [propext, Classical.choice, Quot.sound]
+Build completed successfully (1810 jobs).
+replaying Transfer
+replaying Solve
+replaying Search
+replaying Restriction
+replaying RankTwo
+replaying Raise
+replaying Pivot
+replaying Pad
+replaying Normalize
+replaying Minors
+replaying Local
+replaying Lines
+replaying Laws
+replaying Jets
+replaying Interaction
+replaying Grid
+replaying Generic
+replaying Extension
+replaying Equiv
+replaying Eliminate
+replaying Curves
+replaying Compress
+replaying Budget
+replaying Blocks
+replaying Axis
+replaying Active
+replaying Activate

@@ -1,6 +1,10 @@
-# A deterministic algorithm for Edmonds’ problem with coefficients of rank at most two
+# A Deterministic Algorithm for Edmonds' Problem with Coefficients of Rank at Most Two
 
 **Kazuki Matoya** · `tomabou/edmonds-2r` · [Paper (PDF)](paper/main.pdf) · [Lean theorem](lean/Edmonds.lean) · [LaTeX source](paper/main.tex) · [Cite the software](CITATION.cff) · [日本語](README.ja.md)
+
+[Hexagon 2612.09001](https://hexagonmath.org/2612.09001) · [Guarantees and revision history](paper/RECORD.md) · [BibTeX](paper/citation.bib) · [Compare all 13 papers](https://github.com/tomabou/math/blob/main/hexagon/README.md)
+
+The [Japanese translation](paper/intro-ja.md) covers pages 1–6 of [Hexagon 2612.09001v2](https://hexagonmath.org/2612.09001v2) and retains that edition's numbering.
 
 The algorithm computes the rank of an affine matrix over the rational function field of independent commuting variables. The input has the form
 
@@ -49,7 +53,7 @@ bash recheck.sh
 
 [Edmonds (1967, p. 244)](https://doi.org/10.6028/jres.071B.033) asked for an efficient rank algorithm when the same indeterminate can occupy several positions. A specific case was listed as open by [Aravind and Joglekar (2015, §5)](https://arxiv.org/pdf/1508.06511v1#page=12). Can one decide deterministically in polynomial time whether a square matrix has identically zero determinant when each entry is a field constant or a variable and each variable occurs at most twice?
 
-In such a *read-twice* matrix, every variable coefficient has at most two nonzero entries, hence rank at most two. The algorithm tests whether the commutative rank is smaller than the order of the matrix. It also handles dense coefficients of rank two. The paper shows how to convert these to the read-twice form by adding at most $4m$ rows and columns while preserving the determinant in the square case. The general case of variable coefficients of rank three or higher lies outside this theorem.
+In such a *read-twice* matrix, every variable coefficient has at most two nonzero entries, hence rank at most two. The algorithm tests whether the commutative rank is smaller than the order of the matrix. It also handles dense coefficients of rank two. The paper shows how to convert these to the read-twice form by adding at most $4m$ rows and columns while preserving the determinant in the square case. This theorem assumes coefficient rank at most two. A [separate paper](https://hexagonmath.org/2612.09187) computes the rank for any fixed coefficient rank bound.
 
 ## Run the Python implementation
 

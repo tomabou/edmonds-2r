@@ -1,6 +1,8 @@
 # 各変数の係数行列のランクが 2 以下の場合の Edmonds 問題に対する決定的アルゴリズム
 
-**Kazuki Matoya** · `tomabou/edmonds-2r` · [論文 PDF](paper/main.pdf) · [冒頭6ページの日本語訳](paper/intro-ja.md) · [Lean 主定理](lean/Edmonds.lean) · [LaTeX ソース](paper/main.tex) · [引用情報](CITATION.cff) · [English](README.md)
+**Kazuki Matoya** · `tomabou/edmonds-2r` · [論文 PDF](paper/main.pdf) · [英語版 v2](https://hexagonmath.org/2612.09001v2) の[冒頭6ページの日本語訳](paper/intro-ja.md) · [Lean 主定理](lean/Edmonds.lean) · [LaTeX ソース](paper/main.tex) · [引用情報](CITATION.cff) · [English](README.md)
+
+[Hexagon 2612.09001](https://hexagonmath.org/2612.09001) · [保証範囲と改訂履歴](paper/RECORD.md) · [BibTeX](paper/citation.bib) · [13本の比較](https://github.com/tomabou/math/blob/main/hexagon/README.ja.md)
 
 独立な可換変数を含む行列
 
@@ -49,7 +51,7 @@ bash recheck.sh
 
 [Edmonds（1967 年、244 ページ）](https://doi.org/10.6028/jres.071B.033) は、同じ変数が複数の位置に現れる行列のランクを効率よく計算できるかと問いました。[Aravind と Joglekar（2015 年、§5）](https://arxiv.org/pdf/1508.06511v1#page=12) は、各成分が体の定数か変数で、各変数が高々 2 回現れる正方行列を取り上げました。このような行列の行列式が恒等的に 0 かどうかを決定的多項式時間で判定できるか、というのが同節に挙げられた未解決問題の一つです。
 
-この *read-twice* と呼ばれる行列では、変数ごとに係数行列の非零成分が高々 2 個なので、そのランクも 2 以下です。本アルゴリズムでは可換ランクを求め、行列の次数を下回るかどうかで判定します。係数行列が密でもランクが 2 以下なら扱えます。逆に、この場合も行と列をそれぞれ高々 $4m$ 本追加すれば、正方行列の行列式を保ったまま read-twice の形に変換できることを論文で示しています。ランクが 3 以上の変数係数を許す一般の場合は対象外です。
+この *read-twice* と呼ばれる行列では、変数ごとに係数行列の非零成分が高々 2 個なので、そのランクも 2 以下です。本アルゴリズムでは可換ランクを求め、行列の次数を下回るかどうかで判定します。係数行列が密でもランクが 2 以下なら扱えます。逆に、この場合も行と列をそれぞれ高々 $4m$ 本追加すれば、正方行列の行列式を保ったまま read-twice の形に変換できることを論文で示しています。この定理の仮定は各変数の係数行列のランクが 2 以下であることです。[別の論文](https://hexagonmath.org/2612.09187) では、この上限を任意の固定値とした場合の可換ランクを求めます。
 
 ## Python で試す
 

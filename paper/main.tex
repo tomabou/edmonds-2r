@@ -3,7 +3,7 @@
 \documentclass[11pt,a4paper]{article}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
-\usepackage[margin=26mm,top=26mm,bottom=26mm,headheight=15pt,headsep=12pt]{geometry}
+\usepackage{geometry}
 \usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,tabularx,array,enumitem}
 \newcommand{\DoNotLoadEpstopdf}{}
 \usepackage{microtype,xcolor,fancyhdr,titlesec,needspace,tikz,xurl}
@@ -15,20 +15,11 @@
 \definecolor{line}{HTML}{B7CACD}
 \usepackage[unicode,colorlinks=true,citecolor=sea,urlcolor=sea,linkcolor=sea,
   pdfauthor={Kazuki Matoya},
-  pdftitle={A deterministic algorithm for Edmonds' problem with coefficients of rank at most two},
+  pdftitle={A Deterministic Algorithm for Edmonds' Problem with Coefficients of Rank at Most Two},
   pdfsubject={Commutative symbolic rank over an arbitrary field},
   pdfkeywords={Edmonds' problem, symbolic rank, polynomial identity testing, matrix completion, Lean 4},
   pdfdisplaydoctitle=true]{hyperref}
 \usepackage{bookmark}
-\pagestyle{fancy}\fancyhf{}
-\fancyhead[L]{\small\color{ink}Kazuki Matoya}
-\fancyhead[R]{\small\color{ink}Edmonds' problem with coefficients of rank at most two}
-\fancyfoot[C]{\small\thepage}
-\renewcommand{\headrulewidth}{0.3pt}
-\titleformat{\section}{\large\bfseries\color{ink}}{\thesection}{.7em}{}
-\titleformat{\subsection}{\normalsize\bfseries\color{sea}}{\thesubsection}{.7em}{}
-\titlespacing*{\section}{0pt}{11pt}{7pt}
-\titlespacing*{\subsection}{0pt}{9pt}{4pt}
 \setlength{\parindent}{1em}
 \setlength{\parskip}{2pt}
 \setlist{itemsep=2pt,topsep=4pt,leftmargin=*}
@@ -46,48 +37,119 @@
 \newcommand{\diag}{\operatorname{diag}}
 \newcommand{\e}{e_1}
 \newcommand{\g}{e_2^{\mathsf T}}
-\newcommand{\page}{\clearpage}
+
 \newcommand{\repository}{https://github.com/tomabou/edmonds-2r}
-\newcommand{\leanfile}[1]{\href{\repository/blob/HEAD/lean/#1.lean}{\texttt{#1.lean}}}
-\renewenvironment{abstract}
-  {\begin{list}{}{\leftmargin=1.25em\rightmargin=1.25em\topsep=2pt}%
-   \item[]\small\textbf{Abstract.}\enspace\ignorespaces}
-  {\end{list}}
-\title{A deterministic algorithm for Edmonds' problem with coefficients of rank at most two}
-\author{Kazuki Matoya}
-\date{27 December 2026}
+\newcommand{\leanfile}[1]{\href{\repository/blob/4627b6452ae9a4ae4dc472280da5f849c7d0e064/lean/#1.lean}{\texttt{#1.lean}}}
+
+% Manuscript metadata. The date is the preparation date of this revision.
+\newcommand{\MSTitle}{A Deterministic Algorithm for Edmonds' Problem with Coefficients of Rank at Most Two}
+\newcommand{\MSPaperTitle}{A Deterministic Algorithm for Edmonds' Problem with Coefficients of Rank at Most Two}
+\newcommand{\MSDisplayTitle}{A Deterministic Algorithm for Edmonds' Problem\\with Coefficients of Rank at Most Two}
+\newcommand{\MSShortTitle}{Edmonds' Problem with Coefficient Rank at Most Two}
+\newcommand{\MSRecord}{Hexagon 2612.09001}
+\newcommand{\MSRecordLink}{https://hexagonmath.org/2612.09001}
+\newcommand{\MSBeforeDate}{Revision of \href{https://hexagonmath.org/2612.09001v2}{v2}\enspace\textperiodcentered\enspace }
+\newcommand{\MSDate}{31 December 2026}
+\newcommand{\MSMain}{thm:main}
+\newcommand{\MSProofSection}{sec:formal}
+\newcommand{\MSProofURL}{https://github.com/tomabou/edmonds-2r/tree/4627b6452ae9a4ae4dc472280da5f849c7d0e064}
+\newcommand{\MSProofID}{4627b6452ae9}
+\newcommand{\MSDeclaration}{SymbolicRank.edmonds\_rank\_two}
+\newcommand{\MSProofFile}{https://github.com/tomabou/edmonds-2r/blob/4627b6452ae9a4ae4dc472280da5f849c7d0e064/lean/Edmonds.lean\#L75}
+\newcommand{\MSTextWidth}{158mm}
+
+% BEGIN MATOYA SERIES | Common pdfLaTeX style | 2026-12-31
+% Load after any manuscript-specific packages. Set MS... metadata before input.
+% The single-file editions contain this block verbatim for offline compilation.
+\RequirePackage{geometry,xcolor,fancyhdr,titlesec,hyperref,etoolbox}
+\providecommand{\MSTextWidth}{158mm}
+\providecommand{\MSAuthor}{Kazuki Matoya}
+\providecommand{\MSOrcid}{0009-0003-6714-827X}
+\providecommand{\MSAuthorPage}{https://github.com/tomabou}
+\providecommand{\MSDisplayTitle}{\MSTitle}
+\providecommand{\MSPaperTitle}{\MSTitle}
+\providecommand{\MSDate}{\today}
+\providecommand{\MSRecord}{Preprint}
+\providecommand{\MSRecordLink}{}
+\providecommand{\MSBeforeDate}{}
+\providecommand{\MSMain}{thm:main}
+\providecommand{\MSProofSection}{sec:verification}
+\providecommand{\MSProofURL}{}
+\providecommand{\MSProofID}{}
+\providecommand{\MSProofFile}{}
+\providecommand{\MSDeclaration}{}
+\providecommand{\MSProofHeading}{Formal verification}
+\providecommand{\MSShortTitle}{\MSTitle}
+\providecommand{\MSIfLink}[2]{\ifdefempty{#1}{#2}{\href{#1}{#2}}}
+\geometry{a4paper,textwidth=\MSTextWidth,top=26mm,bottom=27.5mm,
+  headheight=15pt,headsep=14pt,footskip=29pt,centering}
+\definecolor{MSInk}{HTML}{15364A}
+\definecolor{MSAccent}{HTML}{00635E}
+\definecolor{MSSlate}{HTML}{41576A}
+\definecolor{MSRule}{HTML}{A0BABB}
+\title{\MSTitle}
+\author{\MSAuthor}
+\date{\MSDate}
+\hypersetup{pdfauthor={\MSAuthor},pdftitle={\MSPaperTitle},pdflang={en},
+  pdfdisplaydoctitle=true,colorlinks=true,linkcolor=MSAccent,
+  citecolor=MSAccent,urlcolor=MSAccent,bookmarksnumbered=true}
+\newcommand{\MSRoman}{\fontfamily{lmr}\selectfont}
+\newcommand{\MSSans}{\fontfamily{lmss}\selectfont}
+\newcommand{\MSPageNumber}{{\small\MSSans\color{MSInk}\thepage}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\MSSans\color{MSSlate}\MSShortTitle}
+\fancyhead[R]{\footnotesize\MSSans\color{MSSlate}\MSAuthor}
+\fancyfoot[C]{\MSPageNumber}
+\renewcommand{\headrulewidth}{.3pt}
+\fancypagestyle{msopening}{\fancyhf{}\fancyfoot[C]{\MSPageNumber}%
+ \renewcommand{\headrulewidth}{0pt}}
+\titleformat{\section}{\normalfont\MSRoman\bfseries\fontsize{14}{17}\selectfont\color{MSInk}}%
+  {\textcolor{MSAccent}{\thesection}}{.68em}{}
+\titleformat{\subsection}{\normalfont\MSRoman\bfseries\fontsize{12}{15}\selectfont\color{MSInk}}%
+  {\thesubsection}{.65em}{}
+\titlespacing*{\section}{0pt}{2.6ex plus .9ex minus .3ex}{1.25ex plus .25ex}
+\titlespacing*{\subsection}{0pt}{2.2ex plus .7ex minus .2ex}{.85ex plus .25ex}
+\newcommand{\MSRuleLine}[2]{\par\nobreak\nointerlineskip
+  \hbox{\color{#1}\rule{\linewidth}{#2}}\par\nobreak}
+\renewcommand{\maketitle}{%
+  \thispagestyle{msopening}\pdfbookmark[1]{Title and abstract}{msopening}%
+  \begingroup\setlength{\parindent}{0pt}\setlength{\parskip}{0pt}%
+  {\MSSans\small\color{MSSlate}\MSIfLink{\MSRecordLink}{\textbf{\MSRecord}}%
+     \hfill\MSBeforeDate\MSDate\par}
+  \vspace{6pt}\MSRuleLine{MSAccent}{.85pt}\vspace{10pt}%
+  {\MSRoman\bfseries\fontsize{18}{21.6}\selectfont\color{MSInk}%
+    \raggedright\MSDisplayTitle\par}
+  \vspace{7pt}%
+  {\MSRoman\large\color{MSInk}\MSAuthor
+    \hfill{\MSSans\footnotesize\href{https://orcid.org/\MSOrcid}{ORCID \MSOrcid}%
+    \hspace{1.2em}\href{\MSAuthorPage}{Contact}}\par}
+  \vspace{8pt}\MSRuleLine{MSRule}{.45pt}\vspace{7pt}%
+  \endgroup}
+\renewenvironment{abstract}{\par\begingroup\small\setlength{\parindent}{0pt}%
+  \setlength{\parskip}{2.5pt}\textbf{\color{MSInk}Abstract.}\enspace\ignorespaces}%
+  {\par\endgroup\nobreak\vspace{6pt}}
+\newcommand{\MSGuide}[1]{%
+  \begingroup\setlength{\parindent}{0pt}\setlength{\parskip}{0pt}%
+  \MSRuleLine{MSRule}{.45pt}\vspace{6pt}%
+  {\MSSans\small\bfseries\hyperref[\MSMain]{Theorem~\ref*{\MSMain}}%
+   \hspace{1.3em}\hyperref[\MSProofSection]{\MSProofHeading}%
+   \ifdefempty{\MSProofURL}{}{\hfill\href{\MSProofURL}{Proof sources \texttt{\MSProofID}}}\par}
+  \ifdefempty{\MSProofFile}{}{%
+   \vspace{2pt}{\small\color{MSSlate}\MSSans Lean 4\enspace
+      \href{\MSProofFile}{\texttt{\MSDeclaration}}\par}%
+  }%
+  \vspace{2pt}{\small\color{MSSlate}\raggedright #1\par}%
+  \vspace{6pt}\MSRuleLine{MSRule}{.45pt}\endgroup}
+% END MATOYA SERIES
+
 \begin{document}
-\thispagestyle{plain}
-\pdfbookmark[1]{Title and abstract}{title}
-\begin{center}
-{\fontsize{18}{23}\selectfont\bfseries\color{ink}
-A deterministic algorithm for Edmonds' problem\\
-with coefficients of rank at most two\par}
-\vspace{10pt}
-{\large Kazuki Matoya\par}
-\vspace{3pt}
-{\small 27 December 2026\par}
-\end{center}
-\vspace{4pt}
+\maketitle
 \begin{abstract}
-We give a deterministic polynomial-time algorithm for the commutative
-rank of an affine matrix over any field when each variable has a
-coefficient matrix of rank at most two. The constant matrix is
-unrestricted. This gives a deterministic identity test for determinants
-in which each variable occurs at most twice, a problem listed as open
-by Aravind and Joglekar in 2015. The algorithm returns a maximum-order
-nonzero minor and a point witnessing it, over an extension if necessary.
-Even the first rank increase can require changing every coordinate. To make
-progress at fixed rank, we track terms that cancel in a Schur complement
-entry. Over a sufficiently large working field, if the entry is nonzero,
-all its terminals are active and every restriction to five or fewer variables
-vanishes, a change on at most three coordinates creates a new
-interaction while preserving the old ones. Only quadratically many
-such moves are possible. A Lean formalization proves correctness,
-termination, polynomial instruction bounds and bounds on rational
-intermediate sizes for executable pseudocode.
+We compute the commutative rank of an $n\times p$ affine matrix in $m$ commuting variables over any field. Each variable coefficient has rank at most two, and the constant matrix is unrestricted. Given the matrices explicitly, our deterministic algorithm returns the rank, a minor of that order and a point where it is nonzero, over an extension if necessary. This gives a deterministic identity test for determinants in which each variable occurs at most twice. A rank increase can require changing every variable. We make progress at fixed rank by tracking ordered terms that cancel in a Schur complement entry. With $N=1+n+p+m$, the algorithm uses $O(N^{14})$ instructions with a supplied grid of $32(m+2)^3$ distinct elements or over the rationals, and $O(N^{155})$ over arbitrary fields without a grid. A Lean 4 proof covers correctness, termination, instruction bounds and rational intermediate sizes for the specified commands.
 \end{abstract}
-\vspace{3pt}
+\MSGuide{Section~\ref{sec:overview} illustrates the search, and Sections~\ref{sec:formal} and~\ref{sec:code} separate the formal guarantees from the Python examples.}
+
 \section{Introduction}\label{sec:intro}
 In 1967 Edmonds asked for a good algorithm to compute the rank of a
 matrix whose entries are \textquotedblleft zeros and indeterminates not necessarily
@@ -133,7 +195,20 @@ The bounds include zero tests, index arithmetic and single-cell array
 operations (Section~\ref{sec:complexity}). They allow arbitrary $A_0$ and
 all characteristics. When $n=p$, the test $r_*=n$ decides whether
 $\det A(x)$ is a nonzero polynomial.
-\page
+
+\paragraph{Which algorithm to use.}
+Here one can follow a rank increase through a small interaction graph
+and run the examples in Section~\ref{sec:code}. For a faster asymptotic
+bound with the same outputs, the later algorithm
+in~\cite[Theorem~1.1]{matoyaFast} takes
+$O_\varepsilon(N^{2.995+\varepsilon})$ operations on inputs given as
+$A_i=U_iV_i$ with inner dimension two. Starting from the explicit
+matrices of Theorem~\ref{thm:main} adds $O((1+m)np+N)$ for reading and
+factoring, which can be cubic. A separate result~\cite[Theorem~1]{matoyaBounded}
+computes the rank for any fixed coefficient rank bound $d$, with a
+polynomial that depends on $d$. Section~\ref{sec:limits} illustrates
+why our local argument does not directly extend to $d=3$.
+
 \subsection{From rank-two coefficients to read-twice determinants}\label{sec:occurrences}
 Call a matrix \emph{read-twice} if its entries are field elements or
 indeterminates and each indeterminate occurs in at most two positions.
@@ -198,7 +273,7 @@ $[x]\oplus\left(\begin{smallmatrix}x&1\\1&1\end{smallmatrix}\right)$
 has determinant $x(x-1)$, hence rank three over $\F_2(x)$. Both
 base-field evaluations have rank two. Section~\ref{sec:complexity}
 explains how to obtain a witness over a small extension.
-\page
+
 \subsection{Earlier algorithms and the obstruction at rank two}\label{sec:prior}
 The general deterministic problem has a history of nearly six decades.
 Random specialization has been available since the work of
@@ -263,7 +338,7 @@ while preserving rank. We count ordered terms in a Schur complement
 expansion. Even if the coefficient of $x_i x_j$ vanishes, the two orders
 $i,j$ and $j,i$ may each contribute a nonzero term.
 Section~\ref{sec:overview} explains how to use this cancellation.
-\page
+
 \section{How to make progress when the rank stays fixed}\label{sec:overview}
 
 Suppose we have found a point $t$ at which $A(t)$ has rank $r$.
@@ -327,7 +402,7 @@ cancel with its reverse. Its purpose is to measure progress. Each move
 adds a directed interaction and there are at most $m(m-1)$ of them.
 If a later test succeeds at $y$, the point $t+\sum z+y$ has rank
 greater than $r$.
-\page
+
 
 \subsection{Two moves in a seven-variable example}\label{sec:walk}
 Work over $\Q$. In every block take $b_i=e_1$ and $a_i=e_2^{\mathsf T}$.
@@ -410,7 +485,7 @@ After setting $x_2=1$ and then $x_3=1$, the five coordinates
 $\{1,4,5,6,7\}$ suffice. Setting them to one gives determinant $-1$.
 The second move illustrates a precaution. Taking $v=-1$ would also
 expose $\{1,4\}$, but would erase $\{1,2\}$ and deactivate block 2.
-\page
+
 
 \subsection{Why do five variables and three coordinates suffice?}
 The example suggests trying to predict which coordinates a witness
@@ -477,7 +552,7 @@ the full scalar vanishes (Section~\ref{sec:activation}).
 Each of these two levels makes $O((m+1)^2)$ calls to the next.
 This gives $O((m+1)^{11})$ per entry. We test at most $np$ entries
 on each of at most $1+\min(n,p)$ passes, including the final one.
-\page
+
 \linespread{1.05}\selectfont
 \section{From rank augmentation to a scalar transfer}\label{sec:reduction}
 Keep the factorization from Section~\ref{sec:occurrences}. We work directly
@@ -542,7 +617,7 @@ Write $h_S$ for setting variables outside $S$ to zero. Only the blocks in
 $S$ are needed. To \emph{eliminate} a set $W$, translate by indeterminates
 on $W$ and keep only the remaining blocks. This is an argument over a
 rational function field. The algorithm uses numeric translations.
-\page
+
 \section{The interaction graph}\label{sec:interaction}
 A vertex $i$ is active on the input side if $b_i\ne0$ and active on the
 output side if $a_i\ne0$. For now assume all vertices are active on both
@@ -600,7 +675,7 @@ $H_{ij}^W$ is $\beta H_{ij}^W$. Eliminating scalar diagonal blocks has
 just the indicated change of variables on $W$ for off-diagonal $H_{ij}^W$.
 This proves preservation in every use below. Basis changes within the
 blocks preserve the quantities exactly.
-\page
+
 \section{Eliminating all but three vertices}\label{sec:triple}
 \begin{lemma}[Pair and triangle]\label{lem:triple}
 Suppose all vertices are active on both sides and each restriction to at
@@ -662,7 +737,7 @@ missing interaction can be exposed without using all the vertices of
 $S$ outside its two endpoints. We can therefore work inside a proper
 restriction where the scalar is identically zero. The next lemma uses
 that identity to shorten the exposing set.
-\page
+
 \section{A local lemma for independent vertices}\label{sec:local}
 The following lemma is applied after a first group of vertices has been
 eliminated. All data in it can therefore be over a rational function field.
@@ -727,7 +802,7 @@ Write $B=\alpha e+\gamma c_k$. In the basis $e,c_k$, dependence says
 \]
 Comparing coefficients gives $\gamma=P_{kl}$ and $\alpha=\delta_l$.
 This proves \eqref{eq:key} without dividing by any $\delta_k$.
-\page
+
 \noindent\textbf{Eliminating all of $D$.}
 Write $v_D=R_D b_D$. Its $k$th block is $s_k e$ since the internal
 blocks are upper triangular. Write $P_D=(P_{kl})_{k,l\in D}$, so that
@@ -785,7 +860,7 @@ A nonzero output row annihilating a nonzero input determines its line.
 Each pair of columns above can therefore be tested for dependence by a
 single determinant. In larger dimension annihilation by the same row need
 not imply dependence.
-\page
+
 \section{The five-variable test and three-variable shifts}\label{sec:finite}
 \begin{theorem}[Local alternative]\label{thm:alternative}
 Assume all input and output blocks are active. If $h\ne0$, then at least
@@ -849,7 +924,7 @@ The lemma shows that eliminating both $k$ and $l$ cannot expose $ij$,
 a contradiction. Thus $W$ contains at most one vertex of each type,
 as required.
 \end{proof}
-\page
+
 \section{Turning the alternative into an algorithm}\label{sec:algorithm}
 
 \subsection*{Interpolation and regular points}
@@ -914,7 +989,7 @@ return the identity $h=0$.
 activity, old interactions and a new interaction. Set $t\gets t+z$
 and go back to step 2.
 \end{enumerate}
-\page
+
 \section{Removing the activity hypothesis}\label{sec:activation}
 Write $h(C,a,b)$ to display the dependence on the terminal vectors.
 The preceding algorithm accepts a transfer on any subset, provided its
@@ -978,7 +1053,7 @@ returned witness is used by the caller. In particular, zero answers on
 the perturbed inputs in \eqref{eq:newout} do not change the caller's
 current base point. These two nested reductions have fixed depth.
 Together with Section~\ref{sec:reduction} this proves correctness.
-\page
+
 \section{Complexity and fields}\label{sec:complexity}
 \subsection*{Unit-cost model}
 A scalar operation in $\F$ costs one instruction, as does a zero test.
@@ -1048,7 +1123,7 @@ Shared tables and final point & $O(N)$ dense solves & $O(N^4)$\\
 \bottomrule
 \end{tabular}
 \end{center}
-\page
+
 \subsection*{Why the intermediate sizes stay polynomial}\label{sec:height}
 A direct bound on one update can lose a factor polynomial in $N$.
 Repeating such a bound at every pivot or change of center would give
@@ -1119,7 +1194,7 @@ Expanding these fixed layers in \leanfile{Peak} gives the common bound
  10^{54}N^{40}(H_0+Y_2+L+1)
        \ \le\ 10^{60}N^{44}(H_0+L+1).
 \end{equation}
-\page
+
 \subsection*{Rational inputs}
 Use the grid $0,1,\ldots,B-1$. Let $\ell$ be the maximum binary length
 of a reduced input fraction, counting one bit for the sign and one
@@ -1185,7 +1260,7 @@ If $np>0$, the dense input length dominates $N$ up to a constant.
 For $np=0$ return rank zero and empty index lists immediately, counting
 the $m$ output labels in the length if requested.
 This proves Theorem~\ref{thm:main}.\hfill$\square$
-\page
+
 \section{Two extensions}\label{sec:extensions}
 \subsection{Binary weights on rank-one updates}
 For context on weights on minors see \cite{hirai}. Weighted linear
@@ -1244,7 +1319,7 @@ to the final coefficient.
 For a homogeneous $B$, one may assign all its variables a common weight
 $c$ by adding $ck$ and replacing $w_s$ by $w_s-c$, since the coefficient
 in \eqref{eq:mix} has $x$-degree $k-|S|$ when nonzero.
-\page
+
 \subsection{Independent nonlinear responses of size two}
 Let $S_i(y_i)$ be rational $2\times2$ matrices in pairwise disjoint groups
 of variables. Work over a common field large enough for sampling,
@@ -1309,7 +1384,7 @@ is the desired replacement and its rank contribution is two. Each new
 variable occurs in only two columns. Applying this construction separately
 for each group and subtracting the known auxiliary ranks proves the result.
 \end{proof}
-\page
+
 \section{Limits of the local argument}\label{sec:limits}
 \subsection*{A nonzero scalar may require every variable}
 For $m\ge2$ order the first and second coordinates separately and use
@@ -1361,7 +1436,7 @@ $m$ and transitions $k\to k+1$ of value one. Share the variable at each
 vertex. For $m>5$ all blocks are active, $h=x_1\cdots x_m$, and the
 initial interaction graph is complete. Neither outcome of
 Theorem~\ref{thm:alternative} holds. This example rules out this particular test. It gives no general lower bound.
-\page
+
 \section{Formal verification of the algorithm}\label{sec:formal}
 The main theorem is \texttt{SymbolicRank.edmonds\_rank\_two}
 in \leanfile{Edmonds}. Its conclusion has the following form.
@@ -1427,7 +1502,7 @@ including the scalar reads, arithmetic and append. A test uses $7+u$.
 Each branch charges its condition and the selected arm. No constructor
 accepts a user-supplied running time. Height measurements and validity
 assertions are used in the proof alone.
-\page
+
 \subsection*{Why two descriptions of the computation are useful}
 The algebraic proofs are simplest when a matrix is a typed family of
 addresses and every arithmetic result has a new address. The type
@@ -1459,8 +1534,7 @@ $T$ satisfying
 Indeed, each expression has a fixed maximum cost. Sequencing adds the
 two allowances, branching adds the test and the larger allowance,
 and each loop visit pays for a body execution. Induction over the syntax
-and the remaining loop count proves the inequality. The bounds on the
-previous page give $E\le U$. The factor $K_c$ is independent of the
+and the remaining loop count proves the inequality. The event bounds for the three commands give $E\le U$. The factor $K_c$ is independent of the
 dimensions, field, data and input bit lengths.
 
 \subsection*{From the local lemma to the main theorem}
@@ -1486,22 +1560,24 @@ execution, instruction bound and result. For the rational command,
 \texttt{SmallRationals} covers the same path and the final scalar
 array, including the normalization bounds in \leanfile{UGcd}.
 The compiled examples in \leanfile{UseTheorem} recover the exponents
-$14,155,25$ from the main theorem. After fetching the mathlib cache,
-run \href{\repository/blob/HEAD/lean/recheck.sh}{\texttt{bash lean/recheck.sh}}
-from the repository root to replay the proofs and run the examples.
+$14,155,25$ from the main theorem. The toolchain and manifest in
+\texttt{lean/} pin Lean~4.28.0 and mathlib v4.28.0. After fetching
+the mathlib cache as described in the repository's README, run \href{\repository/blob/4627b6452ae9a4ae4dc472280da5f849c7d0e064/lean/recheck.sh}{\texttt{bash lean/recheck.sh}}
+from the repository root to replay the proofs, print the axiom dependencies of
+\texttt{SymbolicRank.edmonds\_rank\_two} and run the execution checks.
 
 The kernel proof uses only propositional extensionality, classical
 choice and quotient soundness. The claims about Turing machines,
 the Python implementation and Section~\ref{sec:extensions} are outside
 the Lean theorem. The abstract model leaves memory layout, compiler
 behavior and host runtime unspecified.
-\page
+
 \section{Implementation and reproducibility}\label{sec:code}
 The paper, Lean proofs, Python code and test cases are in the companion repository.
 \begin{center}
 \url{https://github.com/tomabou/edmonds-2r}
 \end{center}
-The program \href{\repository/blob/HEAD/rank2.py}{\texttt{rank2.py}}
+The program \href{\repository/blob/4627b6452ae9a4ae4dc472280da5f849c7d0e064/rank2.py}{\texttt{rank2.py}}
 uses rational arithmetic from the Python standard library or
 \texttt{python-flint}. For finite fields it accepts prime-field inputs
 and constructs a sufficiently large extension deterministically.
@@ -1530,7 +1606,7 @@ In the seven-variable example, Figure~1 moves $x_2,x_3$ to illustrate
 the risk of losing an edge. The program tries supports in index order
 and moves $x_1,x_2$ first. Both paths take two moves at rank 14 and
 reach rank 15 at the all-ones point. The command
-\href{\repository/blob/HEAD/scripts/check_walkthrough.py}{\mbox{\texttt{python scripts/check\_walkthrough.py}}}
+\href{\repository/blob/4627b6452ae9a4ae4dc472280da5f849c7d0e064/scripts/check_walkthrough.py}{\mbox{\texttt{python scripts/check\_walkthrough.py}}}
 uses SymPy~1.14.0 to verify the determinant and both sets of interactions
 symbolically from \texttt{chain7.json}.
 
@@ -1564,7 +1640,9 @@ only for test data. The rank algorithm makes no random choices.
 OpenAI Codex assisted with the exposition, reference checks, figures,
 Python changes and tests, and development of the Lean programs and
 proofs of correctness, instruction bounds and rational size bounds.
-\page
+In this revision OpenAI Codex helped compare the related algorithms
+and align the description of formal verification with the Lean specification.
+
 \phantomsection
 \pdfbookmark[1]{References}{refs}
 \begingroup
@@ -1647,6 +1725,16 @@ L.~Lov\'asz.
 \bibitem{matoya}
 K.~Matoya. A deterministic strongly polynomial algorithm for weighted linear delta-matroid intersection.
 \href{https://hexagonmath.org/2612.04675v2}{Hexagon 2612.04675v2}, 2026.
+
+\bibitem{matoyaBounded}
+K.~Matoya. A deterministic polynomial-time algorithm for Edmonds' problem
+with bounded coefficient rank.
+\href{https://hexagonmath.org/2612.09187v2}{Hexagon 2612.09187v2}, 2026.
+
+\bibitem{matoyaFast}
+K.~Matoya. A deterministic subcubic algorithm for Edmonds' problem
+with rank-two coefficients.
+\href{https://hexagonmath.org/2612.12918v1}{Hexagon 2612.12918v1}, 2026.
 
 \bibitem{pak}
 I.~Pak. Elementary algorithms for skew-symmetric matrix completion and linear matroid parity.

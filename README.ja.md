@@ -2,7 +2,7 @@
 
 **Kazuki Matoya** · `tomabou/edmonds-2r` · [論文 PDF](paper/main.pdf) · [英語版 v2](https://hexagonmath.org/2612.09001v2) の[冒頭6ページの日本語訳](paper/intro-ja.md) · [Lean 主定理](lean/Edmonds.lean) · [LaTeX ソース](paper/main.tex) · [引用情報](CITATION.cff) · [English](README.md)
 
-[Hexagon 2612.09001](https://hexagonmath.org/2612.09001) · [保証範囲と改訂履歴](paper/RECORD.md) · [BibTeX](paper/citation.bib) · [13本の比較](https://github.com/tomabou/math/blob/main/hexagon/README.ja.md)
+[Hexagon 2612.09001](https://hexagonmath.org/2612.09001) · [保証範囲と改訂履歴](paper/RECORD.md) · [BibTeX](paper/citation.bib) · [14本の比較](https://github.com/tomabou/math/blob/main/hexagon/README.ja.md)
 
 独立な可換変数を含む行列
 

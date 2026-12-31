@@ -2,7 +2,7 @@
 
 **Kazuki Matoya** · `tomabou/edmonds-2r` · [Paper (PDF)](paper/main.pdf) · [Lean theorem](lean/Edmonds.lean) · [LaTeX source](paper/main.tex) · [Cite the software](CITATION.cff) · [日本語](README.ja.md)
 
-[Hexagon 2612.09001](https://hexagonmath.org/2612.09001) · [Guarantees and revision history](paper/RECORD.md) · [BibTeX](paper/citation.bib) · [Compare all 13 papers](https://github.com/tomabou/math/blob/main/hexagon/README.md)
+[Hexagon 2612.09001](https://hexagonmath.org/2612.09001) · [Guarantees and revision history](paper/RECORD.md) · [BibTeX](paper/citation.bib) · [Compare all 14 papers](https://github.com/tomabou/math/blob/main/hexagon/README.md)
 
 The [Japanese translation](paper/intro-ja.md) covers pages 1–6 of [Hexagon 2612.09001v2](https://hexagonmath.org/2612.09001v2) and retains that edition's numbering.
 

@@ -18,7 +18,7 @@
 
 This algorithm takes explicit coefficient matrices and returns a rank, a minor and a witnessing point. [2612.12918](https://hexagonmath.org/2612.12918) gives a subcubic bound for factored rank-two inputs, with an extra scan for dense matrices. [2612.09187](https://hexagonmath.org/2612.09187) computes the rank for any fixed coefficient rank bound, with a polynomial depending on that bound.
 
-[Compare the thirteen papers](https://github.com/tomabou/math/blob/main/hexagon/README.md) · [日本語で読む](https://github.com/tomabou/math/blob/main/hexagon/README.ja.md)
+[Compare the fourteen papers](https://github.com/tomabou/math/blob/main/hexagon/README.md) · [日本語で読む](https://github.com/tomabou/math/blob/main/hexagon/README.ja.md)
 
 ## From the paper to Lean
 
@@ -44,7 +44,7 @@ bash recheck.sh
 
 ## Editorial history
 
-This manuscript revises [Hexagon 2612.09001v2](https://hexagonmath.org/2612.09001v2). Corrected the scope of the Lean result to include instruction counts and rational intermediate sizes. Clarified the input and grid assumptions and linked related work and Python examples. The main theorem and Lean proof are unchanged.
+This manuscript revises [Hexagon 2612.09001v2](https://hexagonmath.org/2612.09001v2). Reframed the abstract around the read-twice identity test. Corrected the scope of the Lean result to include instruction counts and rational intermediate sizes. Clarified the input and grid assumptions and linked related work and Python examples. The main theorem and Lean proof are unchanged.
 
 [v1](https://hexagonmath.org/2612.09001v1) → [v2](https://hexagonmath.org/2612.09001v2) · Version 2 expanded Section 13 to describe the instruction counts and intermediate sizes over the rationals alongside correctness.
 
